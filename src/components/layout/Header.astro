@@ -1,0 +1,11 @@
+---
+import ThemeToggle from "@/components/ThemeToggle.astro";
+import { siteConfig } from "@/site.config";
+---
+
+<header class="mb-10 flex items-center justify-between">
+	<a class="inline-flex items-center" href="/">
+		<span class="text-global-text text-xl font-bold sm:text-2xl">{siteConfig.title}</span>
+	</a>
+	<ThemeToggle />
+</header>

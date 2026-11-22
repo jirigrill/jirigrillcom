@@ -1,0 +1,65 @@
+---
+import Timeline from "@/components/experience/Timeline.astro";
+import { getExperience } from "@/data/experience";
+import PageLayout from "@/layouts/Base.astro";
+
+const jobs = await getExperience();
+
+const interests = ["Running", "Specialty coffee", "Film photography", "Home lab", "Board games"];
+---
+
+<PageLayout
+	wide
+	meta={{
+		title: "Jiří Grill",
+		description: "Platform and backend engineer in Prague. Work experience, about and interests.",
+	}}
+>
+	<h1 class="sr-only">Jiří Grill — platform and backend engineer</h1>
+
+	<section id="about">
+		<h2 class="title text-2xl">About</h2>
+		<p class="text-accent mt-2 text-sm">Platform &amp; backend engineer · Prague</p>
+		<div class="prose prose-sm prose-cactus mt-4 max-w-2xl">
+			<p>
+				I'm a platform and backend engineer based in Prague. For the past decade I've worked
+				across platform engineering, payments and internal tooling — mostly on systems other
+				engineers depend on.
+			</p>
+			<p>
+				I like infrastructure that is boring on purpose: clear ownership, good defaults, and
+				observability that answers questions before anyone has to ask. I lead a small platform
+				team and still write code most weeks.
+			</p>
+		</div>
+		<ul class="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm" role="list">
+			<li><a class="cactus-link" href="https://github.com/jirigrill">GitHub</a></li>
+			<li><a class="cactus-link" href="mailto:hello@jirigrill.com">Email</a></li>
+		</ul>
+	</section>
+
+	<section class="border-current/15 mt-16 border-t pt-10" id="experience">
+		<h2 class="title text-2xl">Work experience</h2>
+		<div class="mt-6">
+			<Timeline jobs={jobs} />
+		</div>
+	</section>
+
+	<section class="border-current/15 mt-12 border-t pt-10" id="outside-work">
+		<h2 class="title text-2xl">Outside work</h2>
+		<p class="text-muted mt-4 max-w-2xl text-sm leading-relaxed">
+			Most of my free time goes to running (slowly), specialty coffee, film photography and a
+			home lab that keeps growing. Side projects usually start there — typically because
+			something annoyed me enough to automate it.
+		</p>
+		<ul class="mt-5 flex flex-wrap gap-2" role="list">
+			{
+				interests.map((interest) => (
+					<li class="text-muted rounded-full border border-current/15 px-3 py-1 text-xs">
+						{interest}
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</PageLayout>
