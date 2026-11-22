@@ -14,7 +14,7 @@ export const siteConfig: SiteConfig = {
 	// Used as both a meta property (src/components/BaseHead.astro L:31 + L:49) & the generated satori png (src/pages/og-image/[slug].png.ts)
 	author: "Jiří Grill",
 	// Used as the default description meta property and webmanifest description
-	description: "Work experience, projects and notes by Jiří Grill",
+	description: "Senior Software Engineer in Prague. Data analytics, Bitcoin and side projects.",
 	// HTML lang property, found in src/layouts/Base.astro L:18 & astro.config.ts L:48
 	lang: "en",
 	// Meta property, found in src/components/BaseHead.astro L:42

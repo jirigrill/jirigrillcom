@@ -5,36 +5,37 @@ import PageLayout from "@/layouts/Base.astro";
 
 const jobs = await getExperience();
 
-const interests = ["Running", "Specialty coffee", "Film photography", "Home lab", "Board games"];
+const interests = ["Bitcoin", "Crossfit", "Swimming", "Hiking", "Sci-fi", "Board games"];
 ---
 
 <PageLayout
 	wide
 	meta={{
 		title: "Jiří Grill",
-		description: "Platform and backend engineer in Prague. Work experience, about and interests.",
+		description: "Senior Software Engineer in Prague. Data analytics, Bitcoin and side projects.",
 	}}
 >
-	<h1 class="sr-only">Jiří Grill — platform and backend engineer</h1>
+	<h1 class="sr-only">Jiří Grill — Senior Software Engineer</h1>
 
 	<section id="about">
 		<h2 class="title text-2xl">About</h2>
-		<p class="text-accent mt-2 text-sm">Platform &amp; backend engineer · Prague</p>
+		<p class="text-accent mt-2 text-sm">Senior Software Engineer · Prague</p>
 		<div class="prose prose-sm prose-cactus mt-4 max-w-2xl">
 			<p>
-				I'm a platform and backend engineer based in Prague. For the past decade I've worked
-				across platform engineering, payments and internal tooling — mostly on systems other
-				engineers depend on.
-			</p>
-			<p>
-				I like infrastructure that is boring on purpose: clear ownership, good defaults, and
-				observability that answers questions before anyone has to ask. I lead a small platform
-				team and still write code most weeks.
+				I'm a data and analytics engineer based in Prague, currently a Senior Software Engineer
+				at Workday. For the past decade I've designed analytics products and platforms — data
+				quality tooling, pipelines and the infrastructure behind them — with a focus on customer
+				needs and outcomes that matter.
 			</p>
 		</div>
+		<p class="text-muted mt-4 text-sm">
+			Master's in Management of Information Systems · Czech Technical University in Prague ·
+			2012–2015
+		</p>
 		<ul class="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm" role="list">
 			<li><a class="cactus-link" href="https://github.com/jirigrill">GitHub</a></li>
-			<li><a class="cactus-link" href="mailto:hello@jirigrill.com">Email</a></li>
+			<li><a class="cactus-link" href="https://cz.linkedin.com/in/jirigrill">LinkedIn</a></li>
+			<li><a class="cactus-link" href="mailto:hi@jirigrill.com">Email</a></li>
 		</ul>
 	</section>
 
@@ -48,9 +49,9 @@ const interests = ["Running", "Specialty coffee", "Film photography", "Home lab"
 	<section class="border-current/15 mt-12 border-t pt-10" id="outside-work">
 		<h2 class="title text-2xl">Outside work</h2>
 		<p class="text-muted mt-4 max-w-2xl text-sm leading-relaxed">
-			Most of my free time goes to running (slowly), specialty coffee, film photography and a
-			home lab that keeps growing. Side projects usually start there — typically because
-			something annoyed me enough to automate it.
+			Most of my free time goes down the Bitcoin rabbit hole — protocol, BIPs, Bitcoin Core and
+			the occasional Chaincode seminar. Otherwise it's crossfit, swimming, hiking, sci-fi and
+			board games with friends.
 		</p>
 		<ul class="mt-5 flex flex-wrap gap-2" role="list">
 			{
