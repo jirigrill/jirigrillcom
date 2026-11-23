@@ -1,14 +1,14 @@
 ---
 role: Data Solution Architect
 company: Home Credit Vietnam
+companyUrl: "https://www.homecredit.vn"
 start: "2017"
 end: "2019"
 location: Ho Chi Minh City, Vietnam
-stack: [SQL, Python, AWS, Tableau, Leadership]
-summary: New data infrastructure and analytics platform for 200+ analysts, plus a small engineering team.
-highlight: 200+ analysts
+stack: [AWS, Keboola, Snowflake, Python, SQL, Tableau, Team Leadership]
+summary: Led cloud data architecture and a small engineering team to modernize analytics for 50+ data analysts.
 ---
 
-- Designed and built new data infrastructure for **200+ analysts**, and led a small team of data and software engineers.
-- Defined the strategy to move analysts from on-premise workflows to the cloud, starting from their pain points.
-- Introduced a new analytics platform; selected visualization tools against user requirements and drove adoption.
+- **On-Premise to Cloud Migration**: Architected and drove the migration from an on-premise **Oracle and Hadoop** stack to a cloud-native data platform on **AWS and Keboola**.
+- **Internal Analytics Platform**: Designed and built an internal data platform serving **50+ data analysts**, leading a small team of data and software engineers.
+- **BI Tooling & Adoption**: Defined the cloud workflow transition around analyst pain points, selected **Tableau** against user requirements, and drove adoption across teams.

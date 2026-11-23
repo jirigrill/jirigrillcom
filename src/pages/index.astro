@@ -1,66 +1,111 @@
 ---
+import { getEntry, render } from "astro:content";
 import Timeline from "@/components/experience/Timeline.astro";
 import { getExperience } from "@/data/experience";
 import PageLayout from "@/layouts/Base.astro";
 
 const jobs = await getExperience();
+const aboutEntry = await getEntry("about", "about");
+const outsideWorkEntry = await getEntry("outsideWork", "outside-work");
 
-const interests = ["Bitcoin", "Crossfit", "Swimming", "Hiking", "Sci-fi", "Board games"];
+if (!aboutEntry || !outsideWorkEntry) {
+	throw new Error("Missing required content/about.md or content/outside-work.md");
+}
+
+const { Content: AboutContent } = await render(aboutEntry);
+const { Content: OutsideWorkContent } = await render(outsideWorkEntry);
+const about = aboutEntry.data;
+const outsideWork = outsideWorkEntry.data;
 ---
 
 <PageLayout
 	wide
 	meta={{
-		title: "Jiří Grill",
-		description: "Senior Software Engineer in Prague. Data analytics, Bitcoin and side projects.",
+		title: about.title,
+		description: about.description,
 	}}
 >
-	<h1 class="sr-only">Jiří Grill — Senior Software Engineer</h1>
+	<h1 class="sr-only">Jiří Grill — {about.title}</h1>
 
 	<section id="about">
-		<h2 class="title text-2xl">About</h2>
-		<p class="text-accent mt-2 text-sm">Senior Software Engineer · Prague</p>
-		<div class="prose prose-sm prose-cactus mt-4 max-w-2xl">
-			<p>
-				I'm a data and analytics engineer based in Prague, currently a Senior Software Engineer
-				at Workday. For the past decade I've designed analytics products and platforms — data
-				quality tooling, pipelines and the infrastructure behind them — with a focus on customer
-				needs and outcomes that matter.
-			</p>
+		<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+			<p class="text-accent font-medium">{about.headline}</p>
+			<span class="text-muted" aria-hidden="true">·</span>
+			<p class="text-muted">{about.location}</p>
 		</div>
-		<p class="text-muted mt-4 text-sm">
-			Master's in Management of Information Systems · Czech Technical University in Prague ·
-			2012–2015
-		</p>
-		<ul class="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm" role="list">
-			<li><a class="cactus-link" href="https://github.com/jirigrill">GitHub</a></li>
-			<li><a class="cactus-link" href="https://cz.linkedin.com/in/jirigrill">LinkedIn</a></li>
-			<li><a class="cactus-link" href="mailto:hi@jirigrill.com">Email</a></li>
-		</ul>
+
+		{
+			about.availability && (
+				<p class="mt-3 inline-flex items-center gap-2 rounded-full border border-current/15 px-3 py-1 text-xs">
+					<span class="bg-accent inline-block size-2 shrink-0 rounded-full" aria-hidden="true" />
+					<span>{about.availability}</span>
+				</p>
+			)
+		}
+
+		<div class="prose prose-sm prose-cactus mt-5 max-w-2xl">
+			<AboutContent />
+		</div>
+
+		{
+			about.coreStack.length > 0 && (
+				<dl class="mt-6 grid gap-2 text-xs sm:grid-cols-[10rem_1fr] sm:gap-y-2.5">
+					{about.coreStack.map(({ area, tools }) => (
+						<>
+							<dt class="text-global-text font-semibold">{area}</dt>
+							<dd class="text-muted">{tools}</dd>
+						</>
+					))}
+				</dl>
+			)
+		}
+
+		{about.education && <p class="text-muted mt-5 text-xs">{about.education}</p>}
+
+		{
+			about.links.length > 0 && (
+				<ul class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm" role="list">
+					{about.links.map(({ label, href, printLabel }) => (
+						<li>
+							<a class="cactus-link" href={href}>
+								{printLabel ? (
+									<>
+										<span class="print:hidden">{label}</span>
+										<span class="hidden print:inline">{printLabel}</span>
+									</>
+								) : (
+									label
+								)}
+							</a>
+						</li>
+					))}
+				</ul>
+			)
+		}
 	</section>
 
-	<section class="border-current/15 mt-16 border-t pt-10" id="experience">
+	<section class="border-current/15 mt-14 border-t pt-10 print:mt-6 print:pt-5" id="experience">
 		<h2 class="title text-2xl">Work experience</h2>
-		<div class="mt-6">
+		<div class="mt-6 print:mt-3">
 			<Timeline jobs={jobs} />
 		</div>
 	</section>
 
-	<section class="border-current/15 mt-12 border-t pt-10" id="outside-work">
-		<h2 class="title text-2xl">Outside work</h2>
-		<p class="text-muted mt-4 max-w-2xl text-sm leading-relaxed">
-			Most of my free time goes down the Bitcoin rabbit hole — protocol, BIPs, Bitcoin Core and
-			the occasional Chaincode seminar. Otherwise it's crossfit, swimming, hiking, sci-fi and
-			board games with friends.
-		</p>
-		<ul class="mt-5 flex flex-wrap gap-2" role="list">
-			{
-				interests.map((interest) => (
-					<li class="text-muted rounded-full border border-current/15 px-3 py-1 text-xs">
-						{interest}
-					</li>
-				))
-			}
-		</ul>
+	<section class="border-current/15 mt-12 border-t pt-10 print:mt-5 print:pt-4" id="outside-work">
+		<h2 class="title text-2xl">{outsideWork.title}</h2>
+		<div class="prose prose-sm prose-cactus text-muted mt-4 max-w-2xl [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-2 [&_p]:text-muted">
+			<OutsideWorkContent />
+		</div>
+		{
+			outsideWork.interests.length > 0 && (
+				<ul class="mt-5 flex flex-wrap gap-2 print:mt-3" role="list">
+					{outsideWork.interests.map((interest) => (
+						<li class="text-muted rounded-full border border-current/15 px-3 py-1 text-xs">
+							{interest}
+						</li>
+					))}
+				</ul>
+			)
+		}
 	</section>
 </PageLayout>

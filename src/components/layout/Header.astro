@@ -3,9 +3,24 @@ import ThemeToggle from "@/components/ThemeToggle.astro";
 import { siteConfig } from "@/site.config";
 ---
 
-<header class="mb-10 flex items-center justify-between">
+<header class="mb-10 flex items-center justify-between print:mb-4">
 	<a class="inline-flex items-center" href="/">
 		<span class="text-global-text text-xl font-bold sm:text-2xl">{siteConfig.title}</span>
 	</a>
-	<ThemeToggle />
+	<div class="flex items-center gap-3 print:hidden">
+		<button
+			class="text-muted hover:text-accent hover:border-accent/40 cursor-pointer rounded-md border border-current/15 px-2.5 py-1 text-xs transition-colors"
+			id="print-cv"
+			type="button"
+		>
+			Save PDF
+		</button>
+		<ThemeToggle />
+	</div>
 </header>
+
+<script>
+	document.getElementById("print-cv")?.addEventListener("click", () => {
+		window.print();
+	});
+</script>

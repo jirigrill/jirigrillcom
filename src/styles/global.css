@@ -81,3 +81,31 @@
 	--tw-prose-links: var(--color-global-text);
 	--tw-prose-th-borders: #666;
 }
+
+@media print {
+	@page {
+		margin: 1cm 1.2cm;
+	}
+
+	:root,
+	html,
+	html[data-theme="dark"] {
+		color-scheme: light;
+		font-size: 13px;
+		--color-global-bg: #ffffff;
+		--color-global-text: #1f2335;
+		--color-muted: #565a6e;
+		--color-accent: #6c2bd9;
+	}
+
+	body {
+		max-width: none !important;
+		padding: 0 !important;
+		background: #ffffff !important;
+	}
+
+	h2,
+	h3 {
+		break-after: avoid;
+	}
+}

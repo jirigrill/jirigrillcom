@@ -11,11 +11,11 @@ const { jobs } = Astro.props as { jobs: Job[] };
 			const Content = job.Content;
 			return (
 				<li
-					class="group hover:bg-accent/5 hover:ring-accent/15 relative -mx-4 scroll-mt-6 px-4 py-4 pb-10 ring-inset transition duration-200 last:pb-4 hover:ring-1 motion-reduce:transition-none"
+					class="group hover:bg-accent/5 hover:ring-accent/15 relative -mx-4 scroll-mt-6 px-4 py-4 pb-10 ring-inset transition duration-200 last:pb-4 hover:ring-1 motion-reduce:transition-none print:mx-0 print:break-inside-avoid print:px-0 print:py-1.5 print:pb-4 print:ring-0"
 					id={job.id}
 				>
 					<span
-						class="bg-accent border-global-bg absolute top-6 -start-[1.4rem] size-3 rounded-full border-2 transition group-hover:scale-125 motion-reduce:transition-none"
+						class="bg-accent border-global-bg absolute top-6 -start-[1.4rem] size-3 rounded-full border-2 transition group-hover:scale-125 motion-reduce:transition-none print:top-3.5"
 						aria-hidden="true"
 					/>
 					<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -25,14 +25,22 @@ const { jobs } = Astro.props as { jobs: Job[] };
 						<span class="text-muted font-mono text-xs whitespace-nowrap">{job.period}</span>
 					</div>
 					<p class="text-accent mt-1 text-sm">
-						{job.data.company}
+						{job.data.companyUrl ? (
+							<a
+								class="cactus-link"
+								href={job.data.companyUrl}
+								rel="noopener noreferrer"
+								target="_blank"
+							>
+								{job.data.company}
+							</a>
+						) : (
+							job.data.company
+						)}
 						{job.data.location && <span class="text-muted"> · {job.data.location}</span>}
 					</p>
-					<p class="mt-3 leading-relaxed">{job.data.summary}</p>
-					{job.data.highlight && (
-						<p class="border-accent mt-3 border-s-2 ps-3 text-sm">{job.data.highlight}</p>
-					)}
-					<div class="prose prose-sm prose-cactus mt-3 max-w-none">
+					<p class="text-muted mt-2.5 text-sm leading-relaxed">{job.data.summary}</p>
+					<div class="prose prose-sm prose-cactus mt-3 max-w-none [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-2 [&_li]:my-1.5">
 						<Content />
 					</div>
 					<TagList tags={job.data.stack} />

@@ -14,12 +14,13 @@ export const siteConfig: SiteConfig = {
 	// Used as both a meta property (src/components/BaseHead.astro L:31 + L:49) & the generated satori png (src/pages/og-image/[slug].png.ts)
 	author: "Jiří Grill",
 	// Used as the default description meta property and webmanifest description
-	description: "Senior Software Engineer in Prague. Data analytics, Bitcoin and side projects.",
+	description:
+		"Senior Software Engineer in Prague specializing in AI Agent Engineering, Data Platforms, and Analytics.",
 	// HTML lang property, found in src/layouts/Base.astro L:18 & astro.config.ts L:48
 	lang: "en",
 	// Meta property, found in src/components/BaseHead.astro L:42
-  ogLocale: "en_US",
-  // Determines whether to show the logo in the templates header
+	ogLocale: "en_US",
+	// Determines whether to show the logo in the templates header
 	showLogo: false,
 	// Date.prototype.toLocaleDateString() parameters, found in src/utils/date.ts.
 	date: {
