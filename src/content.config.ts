@@ -53,7 +53,6 @@ const experience = defineCollection({
 		location: z.string().optional(),
 		stack: z.array(z.string()).default([]),
 		summary: z.string(),
-		highlight: z.string().optional(),
 	}),
 });
 

@@ -1,5 +1,5 @@
 {
-	"name": "astro-cactus",
+	"name": "jirigrillcom",
 	"type": "module",
 	"version": "8.3.0",
 	"private": false,
@@ -9,6 +9,8 @@
 		"start": "astro dev",
 		"build": "astro build",
 		"preview": "astro preview",
+		"og": "node scripts/generate-social-card.mjs",
+		"pdf": "node scripts/generate-cv-pdf.mjs",
 		"check": "astro check && biome check",
 		"lint": "biome check --write",
 		"format": "prettier -w . --cache"

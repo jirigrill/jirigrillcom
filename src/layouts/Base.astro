@@ -8,23 +8,39 @@ import type { SiteMeta } from "@/types";
 
 interface Props {
 	meta: SiteMeta;
+	showPrint?: boolean;
 	wide?: boolean;
 }
 
 const {
-	meta: { articleDate, description = siteConfig.description, ogImage, title },
+	meta: {
+		articleDate,
+		description = siteConfig.description,
+		noindex,
+		ogImage,
+		personSchema,
+		title,
+	},
+	showPrint = true,
 	wide = false,
 } = Astro.props;
 ---
 
 <html class="scroll-smooth" lang={siteConfig.lang}>
 	<head>
-		<BaseHead articleDate={articleDate} description={description} ogImage={ogImage} title={title} />
+		<BaseHead
+			articleDate={articleDate}
+			description={description}
+			noindex={noindex}
+			ogImage={ogImage}
+			personSchema={personSchema}
+			title={title}
+		/>
 		<ThemeProvider />
 	</head>
 	<body
 		class:list={[
-			"bg-global-bg text-global-text mx-auto flex min-h-screen flex-col px-4 pt-8 font-sans text-[15px] leading-relaxed font-normal antialiased sm:px-8 sm:pt-12",
+			"bg-global-bg text-global-text mx-auto flex min-h-screen flex-col px-4 pt-8 font-sans text-[0.9375rem] leading-relaxed font-normal antialiased sm:px-8 sm:pt-12",
 			wide ? "max-w-4xl" : "max-w-3xl",
 		]}
 	>
@@ -34,10 +50,10 @@ const {
 		>
 			Skip to content
 		</a>
-		<Header />
-		<main id="main">
+		<Header showPrint={showPrint} />
+		<main class="flex-1 pb-16 print:pb-0" id="main">
 			<slot />
 		</main>
-		<Footer />
+		<Footer showPrint={showPrint} />
 	</body>
 </html>

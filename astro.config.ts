@@ -1,3 +1,4 @@
+import { satteri } from "@astrojs/markdown-satteri";
 import sitemap from "@astrojs/sitemap";
 import tailwind from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
@@ -7,6 +8,25 @@ import { siteConfig } from "./src/site.config";
 
 export default defineConfig({
 	site: siteConfig.url,
+	markdown: {
+		processor: satteri({
+			hastPlugins: [
+				{
+					name: "external-links",
+					element: {
+						filter: ["a"],
+						visit(node, ctx) {
+							const href = node.properties?.href;
+							if (typeof href === "string" && /^https?:\/\//.test(href)) {
+								ctx.setProperty(node, "target", "_blank");
+								ctx.setProperty(node, "rel", "noopener noreferrer");
+							}
+						},
+					},
+				},
+			],
+		}),
+	},
 	integrations: [
 		sitemap(),
 		robotsTxt(),

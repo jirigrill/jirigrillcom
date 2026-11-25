@@ -4,7 +4,6 @@
 @import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/utilities.css" layer(utilities);
 
-@source not "../pages/og-image";
 @config "../../tailwind.config.ts";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -30,6 +29,12 @@
 		&[data-theme="dark"] {
 			color-scheme: dark;
 		}
+	}
+
+	a:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 2px;
+		border-radius: 2px;
 	}
 
 	:target {
@@ -66,7 +71,7 @@
 	html,
 	html[data-theme="dark"] {
 		color-scheme: light;
-		font-size: 13px;
+		font-size: 11.5px;
 		--color-global-bg: #ffffff;
 		--color-global-text: #1f2335;
 		--color-muted: #565a6e;
@@ -75,9 +80,23 @@
 	}
 
 	body {
-		max-width: none !important;
-		padding: 0 !important;
-		background: #ffffff !important;
+		display: block;
+		min-height: 0;
+		max-width: none;
+		padding: 0;
+		background: #ffffff;
+	}
+
+	.prose-sm {
+		line-height: 1.4;
+	}
+
+	.prose-sm ul {
+		margin-block: 0.45em;
+	}
+
+	.prose-sm p {
+		margin-block: 0.35em;
 	}
 
 	h1,

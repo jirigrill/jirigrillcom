@@ -14,6 +14,8 @@ export interface SiteConfig {
 export interface SiteMeta {
 	articleDate?: string | undefined;
 	description?: string;
+	noindex?: boolean | undefined;
 	ogImage?: string | undefined;
+	personSchema?: Record<string, unknown> | undefined;
 	title: string;
 }

@@ -5,56 +5,21 @@ import "@/styles/global.css";
 
 type Props = SiteMeta;
 
-const { articleDate, description, ogImage, title } = Astro.props;
+const { articleDate, description, noindex = false, ogImage, personSchema, title } = Astro.props;
 
 const titleSeparator = "·";
 const siteTitle =
 	title === siteConfig.title ? siteConfig.title : `${siteConfig.title} ${titleSeparator} ${title}`;
 const baseUrl = Astro.site ?? Astro.url;
 const canonicalURL = new URL(Astro.url.pathname, baseUrl);
-const socialImageURL = new URL(ogImage ? ogImage : "/social-card.png", baseUrl).href;
-
-const personSchema = {
-	"@context": "https://schema.org",
-	"@type": "Person",
-	name: siteConfig.author,
-	jobTitle: title,
-	description,
-	url: siteConfig.url,
-	address: {
-		"@type": "PostalAddress",
-		addressLocality: "Prague",
-		addressCountry: "CZ",
-	},
-	sameAs: ["https://github.com/jirigrill", "https://cz.linkedin.com/in/jirigrill"],
-	alumniOf: {
-		"@type": "CollegeOrUniversity",
-		name: "Czech Technical University in Prague",
-	},
-	knowsAbout: [
-		"AI Agent Engineering",
-		"LangGraph",
-		"LangSmith",
-		"RAG",
-		"LLM Evaluation",
-		"Data Platforms",
-		"Analytics Engineering",
-		"Python",
-		"SQL",
-		"dbt",
-		"BigQuery",
-		"Google Cloud Run",
-		"AWS",
-		"Snowflake",
-		"GoodData",
-		"Enterprise Analytics",
-	],
-};
+const socialImageURL = new URL(ogImage ? ogImage : "/social-card.png?v=3", baseUrl).href;
+const socialImageAlt = `${siteConfig.author} — ${title}`;
 ---
 
 <meta charset="utf-8" />
 <meta content="width=device-width, initial-scale=1.0" name="viewport" />
 <title>{siteTitle}</title>
+{noindex && <meta content="noindex" name="robots" />}
 
 <link href="/icon.svg" rel="icon" type="image/svg+xml" />
 {
@@ -68,6 +33,7 @@ const personSchema = {
 }
 
 <link href={canonicalURL} rel="canonical" />
+<link href="/llms.txt" rel="alternate" title="LLM-readable resume" type="text/plain" />
 
 <meta content={siteTitle} name="title" />
 <meta content={description} name="description" />
@@ -80,6 +46,7 @@ const personSchema = {
 <meta content={siteConfig.title} property="og:site_name" />
 <meta content={siteConfig.ogLocale} property="og:locale" />
 <meta content={socialImageURL} property="og:image" />
+<meta content={socialImageAlt} property="og:image:alt" />
 <meta content="1200" property="og:image:width" />
 <meta content="630" property="og:image:height" />
 
@@ -88,8 +55,13 @@ const personSchema = {
 <meta content={siteTitle} name="twitter:title" />
 <meta content={description} name="twitter:description" />
 <meta content={socialImageURL} name="twitter:image" />
+<meta content={socialImageAlt} name="twitter:image:alt" />
 
 <link href="/sitemap-index.xml" rel="sitemap" />
 <meta content={Astro.generator} name="generator" />
 
-<script is:inline set:html={JSON.stringify(personSchema)} type="application/ld+json" />
+{
+	personSchema && (
+		<script is:inline set:html={JSON.stringify(personSchema)} type="application/ld+json" />
+	)
+}

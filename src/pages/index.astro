@@ -17,12 +17,46 @@ const { Content: AboutContent } = await render(aboutEntry);
 const { Content: OutsideWorkContent } = await render(outsideWorkEntry);
 const about = aboutEntry.data;
 const outsideWork = outsideWorkEntry.data;
+
+const seenSkills = new Set<string>();
+const knowsAbout = [
+	...about.coreStack.flatMap(({ tools }) => tools.split(",").map((s) => s.trim())),
+].filter((skill) => {
+	const key = skill.toLowerCase();
+	if (!key || seenSkills.has(key)) return false;
+	seenSkills.add(key);
+	return true;
+});
+
+const emailHref = about.links.find((link) => link.href.startsWith("mailto:"))?.href;
+
+const personSchema = {
+	"@context": "https://schema.org",
+	"@type": "Person",
+	name: siteConfig.author,
+	jobTitle: about.title,
+	...(emailHref ? { email: emailHref } : {}),
+	description: about.description,
+	url: siteConfig.url,
+	address: {
+		"@type": "PostalAddress",
+		addressLocality: "Prague",
+		addressCountry: "CZ",
+	},
+	sameAs: about.links.filter((link) => link.href.startsWith("http")).map((link) => link.href),
+	alumniOf: {
+		"@type": "CollegeOrUniversity",
+		name: "Czech Technical University in Prague",
+	},
+	knowsAbout,
+};
 ---
 
 <PageLayout
 	meta={{
 		title: about.title,
 		description: about.description,
+		personSchema,
 	}}
 	wide
 >
@@ -39,24 +73,33 @@ const outsideWork = outsideWorkEntry.data;
 
 		{
 			about.availability && (
-				<p class="mt-3 inline-flex items-center gap-2 rounded-lg border border-current/20 px-3 py-1.5 text-xs sm:rounded-full sm:py-1">
-					<span class="bg-accent inline-block size-2 shrink-0 rounded-full" aria-hidden="true" />
+				<p class="mt-3 inline-flex items-center gap-2 rounded-lg border border-current/20 px-3 py-1.5 text-xs sm:rounded-full sm:py-1 print:mt-2 print:block print:rounded-none print:border-0 print:p-0">
+					<span
+						class="bg-accent inline-block size-2 shrink-0 rounded-full print:hidden"
+						aria-hidden="true"
+					/>
 					<span>{about.availability}</span>
 				</p>
 			)
 		}
 
-		<div class="prose prose-sm mt-5 max-w-2xl text-[15px] leading-relaxed print:mt-3">
+		<div class="prose prose-sm mt-5 max-w-2xl text-[0.9375rem] leading-relaxed print:mt-2.5 print:max-w-none print:text-xs">
 			<AboutContent />
 		</div>
 
 		{
 			about.links.length > 0 && (
-				<ul class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium print:mt-3 print:text-xs" role="list">
+				<ul class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium print:mt-2 print:gap-x-2 print:text-xs" role="list">
+					<li class="hidden print:inline-flex print:items-center print:gap-2">
+						<a class="cactus-link text-global-text font-mono" href={siteConfig.url}>
+							jirigrill.com
+						</a>
+					</li>
 					{about.links.map(({ label, href, printLabel }) => {
 						const isExternal = href.startsWith("http");
 						return (
-							<li>
+							<li class="inline-flex items-center gap-2">
+								<span class="text-muted hidden print:inline" aria-hidden="true">·</span>
 								<a
 									class="cactus-link text-global-text"
 									href={href}
@@ -81,26 +124,38 @@ const outsideWork = outsideWorkEntry.data;
 
 		{
 			about.coreStack.length > 0 && (
-				<dl class="mt-6 grid gap-3 text-xs sm:grid-cols-[11rem_1fr] sm:gap-y-2 print:mt-4 print:gap-y-1.5">
+				<dl class="mt-6 grid gap-3 text-xs sm:grid-cols-[11rem_1fr] sm:gap-y-2 print:mt-3 print:block print:space-y-1">
 					{about.coreStack.map(({ area, tools }) => (
-						<div class="space-y-0.5 sm:contents">
-							<dt class="text-global-text font-semibold">{area}</dt>
-							<dd class="text-muted font-mono">{tools}</dd>
+						<div class="space-y-0.5 sm:contents print:block print:space-y-0">
+							<dt class="text-global-text font-semibold print:inline print:after:content-[':_']">
+								{area}
+							</dt>
+							<dd class="text-muted font-mono print:inline">{tools}</dd>
 						</div>
 					))}
 				</dl>
 			)
 		}
-
-		{about.education && <p class="text-muted mt-5 text-xs print:mt-3">{about.education}</p>}
 	</section>
 
-	<section class="border-current/20 mt-12 border-t pt-9 print:mt-5 print:pt-4" id="experience">
-		<h2 class="title text-xl sm:text-2xl print:text-lg">Work experience</h2>
-		<div class="mt-6 print:mt-3">
+	<section class="border-current/20 mt-12 border-t pt-9 print:mt-4 print:pt-3" id="experience">
+		<h2 class="title text-xl sm:text-2xl print:text-base">Work experience</h2>
+		<div class="mt-6 print:mt-2">
 			<Timeline jobs={jobs} />
 		</div>
 	</section>
+
+	{
+		about.education && (
+			<section
+				class="border-current/20 mt-12 border-t pt-9 print:mt-3 print:break-inside-avoid print:pt-2.5"
+				id="education"
+			>
+				<h2 class="title text-xl sm:text-2xl print:text-base">Education</h2>
+				<p class="text-muted mt-3 text-sm print:mt-1 print:text-xs">{about.education}</p>
+			</section>
+		)
+	}
 
 	<section class="border-current/20 mt-12 border-t pt-9 print:hidden" id="outside-work">
 		<h2 class="title text-xl sm:text-2xl">{outsideWork.title}</h2>

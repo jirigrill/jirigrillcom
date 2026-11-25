@@ -5,7 +5,7 @@ export const siteConfig: SiteConfig = {
 	title: "Jiří Grill",
 	author: "Jiří Grill",
 	description:
-		"Hands-on IC engineer with 10+ years building enterprise data platforms and analytics products, and 2 years shipping production AI agents at Workday.",
+		"Hands-on Senior Software Engineer (ex-Workday) building production LLM agent systems, safety guardrails, evaluation suites, and cloud data platforms.",
 	lang: "en",
 	ogLocale: "en_US",
 	showLogo: false,

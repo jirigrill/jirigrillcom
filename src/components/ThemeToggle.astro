@@ -1,5 +1,6 @@
 <button
-	aria-label="Toggle color theme"
+	aria-label="Toggle dark mode"
+	aria-pressed="false"
 	class="text-muted hover:text-accent focus-visible:outline-accent -me-1 inline-flex size-8 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
 	id="theme-toggle"
 	type="button"
@@ -34,6 +35,11 @@
 <script is:inline>
 	(() => {
 		const button = document.getElementById("theme-toggle");
+		const syncPressed = () => {
+			const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+			button?.setAttribute("aria-pressed", String(isDark));
+		};
+		syncPressed();
 		button?.addEventListener("click", () => {
 			const current = document.documentElement.getAttribute("data-theme");
 			const next = current === "dark" ? "light" : "dark";
