@@ -7,11 +7,11 @@ availability: Open to Senior AI & Data Platform roles · Available immediately �
 education: M.Sc. in Management of Information Systems · Czech Technical University in Prague · 2012–2015
 coreStack:
   - area: AI Engineering
-    tools: Python, LLMs, LangGraph, LangSmith, RAG, Prompt-Injection & PII Guardrails, Evals, HITL
+    tools: Python, LLMs, LangGraph, LangSmith, Guardrails, Evals, HITL
   - area: Data & Delivery
-    tools: SQL, ETL, dbt, Keboola, BigQuery, Snowflake, AWS, Data Modeling, Docker, CI/CD
+    tools: SQL, ETL, dbt, BigQuery, Snowflake, GCP, AWS, Keboola, Data Modeling, Docker, CI/CD
 links:
-  - label: hi@jirigrill.com
+  - label: Email
     href: mailto:hi@jirigrill.com
     printLabel: hi@jirigrill.com
   - label: LinkedIn
@@ -22,4 +22,4 @@ links:
     printLabel: github.com/jirigrill
 ---
 
-Hands-on Senior Software Engineer (Workday, 2019–2026) building production LLM agent systems and cloud data platforms. Recent work spans Python/LangGraph multi-agent workflows over structured enterprise HR data, prompt-injection and worker-level PII guardrails, and automated evaluation suites — built on a decade of SQL, data modeling, and GCP/AWS analytics systems across Workday and Home Credit.
+Hands-on Senior Software Engineer (Workday, 2019–2026) building production LLM agent systems and cloud data platforms. Recent work spans LangGraph agent workflows over structured enterprise HR data, agent guardrails, and automated evaluation suites, built on a decade of SQL, data modeling, and analytics systems across Workday and Home Credit.

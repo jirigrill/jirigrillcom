@@ -84,7 +84,7 @@ const card = {
 												color: "#cba6f7",
 												letterSpacing: "0.02em",
 											},
-											children: "AI Agent Engineering · Data Platforms",
+											children: "Ex-Workday · 10+ yrs Data · 2 yrs AI Agents",
 										},
 									},
 									{
@@ -110,8 +110,7 @@ const card = {
 												fontWeight: 400,
 												color: "#bac2de",
 											},
-											children:
-												"Senior AI & Data Platform Engineer · Ex-Workday · Available immediately",
+											children: "Senior AI & Data Platform Engineer · Available immediately",
 										},
 									},
 									{

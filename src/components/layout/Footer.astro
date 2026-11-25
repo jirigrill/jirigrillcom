@@ -14,7 +14,7 @@ const links = (aboutEntry?.data.links ?? []).filter(
 const year = new Date().getFullYear();
 ---
 
-<footer class="text-muted border-current/20 mt-auto flex flex-wrap items-center justify-between gap-3 border-t pt-6 pb-8 text-xs print:hidden">
+<footer class="text-muted border-current/20 mt-auto flex flex-wrap items-center justify-between gap-3 border-t pt-6 pb-8 text-sm print:hidden">
 	<span>&copy; {siteConfig.author} {year}.</span>
 	<div class="flex flex-wrap items-center gap-4 font-medium">
 		{
@@ -36,8 +36,9 @@ const year = new Date().getFullYear();
 			showPrint && (
 				<a
 					class="cactus-link text-global-text font-mono"
-					download="jiri-grill-cv.pdf"
 					href="/jiri-grill-cv.pdf"
+					rel="noopener noreferrer"
+					target="_blank"
 				>
 					Download PDF
 				</a>

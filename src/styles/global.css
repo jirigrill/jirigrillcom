@@ -10,8 +10,8 @@
 
 @theme {
 	--color-global-bg: light-dark(#eff1f5, #1e1e2e);
-	--color-global-text: light-dark(#4c4f69, #cdd6f4);
-	--color-muted: light-dark(#5c5f77, #a6adc8);
+	--color-global-text: light-dark(#3c3f58, #cdd6f4);
+	--color-muted: light-dark(#64677d, #a6adc8);
 	--color-accent: light-dark(#8839ef, #cba6f7);
 	--color-link: var(--color-accent);
 }
@@ -71,7 +71,7 @@
 	html,
 	html[data-theme="dark"] {
 		color-scheme: light;
-		font-size: 11.5px;
+		font-size: 10px;
 		--color-global-bg: #ffffff;
 		--color-global-text: #1f2335;
 		--color-muted: #565a6e;
@@ -80,6 +80,7 @@
 	}
 
 	body {
+		font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
 		display: block;
 		min-height: 0;
 		max-width: none;
@@ -87,15 +88,15 @@
 		background: #ffffff;
 	}
 
-	.prose-sm {
+	.prose {
 		line-height: 1.4;
 	}
 
-	.prose-sm ul {
+	.prose ul {
 		margin-block: 0.45em;
 	}
 
-	.prose-sm p {
+	.prose p {
 		margin-block: 0.35em;
 	}
 

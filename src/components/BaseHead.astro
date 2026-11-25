@@ -12,8 +12,8 @@ const siteTitle =
 	title === siteConfig.title ? siteConfig.title : `${siteConfig.title} ${titleSeparator} ${title}`;
 const baseUrl = Astro.site ?? Astro.url;
 const canonicalURL = new URL(Astro.url.pathname, baseUrl);
-const socialImageURL = new URL(ogImage ? ogImage : "/social-card.png?v=3", baseUrl).href;
-const socialImageAlt = `${siteConfig.author} — ${title}`;
+const socialImageURL = new URL(ogImage ? ogImage : "/social-card.png?v=4", baseUrl).href;
+const socialImageAlt = `${siteConfig.author} · ${title}`;
 ---
 
 <meta charset="utf-8" />

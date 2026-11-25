@@ -9,16 +9,17 @@ const { showPrint = true } = Astro.props;
 ---
 
 <header class="mb-6 flex items-center justify-between sm:mb-8 print:hidden">
-	<a class="text-muted hover:text-accent font-mono text-xs transition-colors" href="/">
+	<a class="text-muted hover:text-accent font-mono text-sm transition-colors" href="/">
 		jirigrill.com
 	</a>
 	<div class="flex items-center gap-3">
 		{
 			showPrint && (
 				<a
-					class="text-muted hover:text-accent hover:border-accent/40 focus-visible:outline-accent rounded-md border border-current/20 px-2.5 py-1 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
-					download="jiri-grill-cv.pdf"
+					class="text-muted hover:text-accent hover:border-accent/40 focus-visible:outline-accent rounded-md border border-current/20 px-2.5 py-1 font-mono text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
 					href="/jiri-grill-cv.pdf"
+					rel="noopener noreferrer"
+					target="_blank"
 				>
 					Download PDF
 				</a>

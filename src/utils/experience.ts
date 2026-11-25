@@ -7,5 +7,5 @@ export function formatMonth(value?: string): string {
 }
 
 export function formatPeriod(start: string, end?: string): string {
-	return `${formatMonth(start)} — ${formatMonth(end)}`;
+	return `${formatMonth(start)} – ${formatMonth(end)}`;
 }

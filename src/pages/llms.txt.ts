@@ -6,7 +6,7 @@ import { siteConfig } from "@/site.config";
 function markdownToPlainText(markdown: string): string {
 	return markdown
 		.trim()
-		.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, "$1")
+		.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, "$1 ($2)")
 		.replace(/\*\*([^*]+)\*\*/g, "$1")
 		.replace(/`([^`]+)`/g, "$1");
 }
@@ -30,6 +30,7 @@ export const GET: APIRoute = async () => {
 		"",
 		"## Links",
 		`- Website: ${siteConfig.url.replace(/\/$/, "")}`,
+		`- CV PDF: ${new URL("/jiri-grill-cv.pdf", siteConfig.url).href}`,
 		...about.links.map(({ label, href }) => {
 			const cleanHref = href.startsWith("mailto:") ? href.slice("mailto:".length) : href;
 			const linkLabel = href.startsWith("mailto:") ? "Email" : label;
@@ -53,7 +54,7 @@ export const GET: APIRoute = async () => {
 	lines.push("## Work Experience", "");
 	for (const job of jobs) {
 		const loc = job.data.location ? ` · ${job.data.location}` : "";
-		lines.push(`### ${job.data.role} — ${job.data.company} (${job.period}${loc})`);
+		lines.push(`### ${job.data.role} · ${job.data.company} (${job.period}${loc})`);
 		lines.push(job.data.summary);
 		lines.push("");
 		if (job.body) {
