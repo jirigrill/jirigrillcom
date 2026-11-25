@@ -11,7 +11,7 @@ export default {
 							textUnderlineOffset: "2px",
 							"&:hover": {
 								"@media (hover: hover)": {
-									textDecorationColor: "var(--color-link)",
+									textDecorationColor: "var(--color-accent)",
 									textDecorationThickness: "2px",
 								},
 							},
@@ -45,7 +45,7 @@ export default {
 								},
 								"&:hover": {
 									"@media (hover: hover)": {
-										color: "var(--color-link)",
+										color: "var(--color-accent)",
 									},
 								},
 							},

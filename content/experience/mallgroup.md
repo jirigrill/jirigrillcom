@@ -9,4 +9,4 @@ summary: End-to-end BI development across SQL, data warehousing, and reporting f
 ---
 
 - Designed and delivered BI dashboards and operational reports for **sales, finance, marketing, and logistics** teams.
-- Worked across SQL, the data warehouse, and the visualization layer to translate business questions into self-serve analyses.
+- Worked across SQL, the data warehouse, and the visualization layer to turn recurring business questions into self-serve analyses.

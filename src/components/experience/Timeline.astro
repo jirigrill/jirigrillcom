@@ -5,42 +5,44 @@ import TagList from "./TagList.astro";
 const { jobs } = Astro.props as { jobs: Job[] };
 ---
 
-<ol class="border-current/15 relative ms-1 border-s ps-8">
+<ol class="border-current/20 relative ms-1.5 space-y-6 border-s ps-5 sm:ps-8 print:ms-0 print:space-y-4 print:border-s-0 print:ps-0">
 	{
 		jobs.map((job) => {
 			const Content = job.Content;
 			return (
 				<li
-					class="group hover:bg-accent/5 hover:ring-accent/15 relative -mx-4 scroll-mt-6 px-4 py-4 pb-10 ring-inset transition duration-200 last:pb-4 hover:ring-1 motion-reduce:transition-none print:mx-0 print:break-inside-avoid print:px-0 print:py-1.5 print:pb-4 print:ring-0"
+					class="group hover:bg-accent/5 hover:ring-accent/15 relative scroll-mt-6 rounded-lg px-3 py-3 transition duration-200 hover:ring-1 sm:px-4 sm:py-4 motion-reduce:transition-none print:rounded-none print:px-0 print:py-1 print:ring-0"
 					id={job.id}
 				>
 					<span
-						class="bg-accent border-global-bg absolute top-6 -start-[1.4rem] size-3 rounded-full border-2 transition group-hover:scale-125 motion-reduce:transition-none print:top-3.5"
+						class="bg-accent border-global-bg absolute top-5 -start-[1.65rem] size-3 rounded-full border-2 transition group-hover:scale-125 sm:top-6 sm:-start-[2.4rem] motion-reduce:transition-none print:hidden"
 						aria-hidden="true"
 					/>
-					<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-						<h3 class="title group-hover:text-accent text-xl transition-colors motion-reduce:transition-none">
-							{job.data.role}
-						</h3>
-						<span class="text-muted font-mono text-xs whitespace-nowrap">{job.period}</span>
+					<div class="print:break-inside-avoid">
+						<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+							<h3 class="title group-hover:text-accent text-lg transition-colors sm:text-xl motion-reduce:transition-none">
+								{job.data.role}
+							</h3>
+							<span class="text-muted font-mono text-xs whitespace-nowrap">{job.period}</span>
+						</div>
+						<p class="text-accent mt-0.5 text-sm font-medium">
+							{job.data.companyUrl ? (
+								<a
+									class="cactus-link"
+									href={job.data.companyUrl}
+									rel="noopener noreferrer"
+									target="_blank"
+								>
+									{job.data.company}
+								</a>
+							) : (
+								job.data.company
+							)}
+							{job.data.location && <span class="text-muted font-normal"> · {job.data.location}</span>}
+						</p>
+						<p class="text-muted mt-2 text-sm leading-relaxed">{job.data.summary}</p>
 					</div>
-					<p class="text-accent mt-1 text-sm">
-						{job.data.companyUrl ? (
-							<a
-								class="cactus-link"
-								href={job.data.companyUrl}
-								rel="noopener noreferrer"
-								target="_blank"
-							>
-								{job.data.company}
-							</a>
-						) : (
-							job.data.company
-						)}
-						{job.data.location && <span class="text-muted"> · {job.data.location}</span>}
-					</p>
-					<p class="text-muted mt-2.5 text-sm leading-relaxed">{job.data.summary}</p>
-					<div class="prose prose-sm prose-cactus mt-3 max-w-none [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-2 [&_li]:my-1.5">
+					<div class="prose prose-sm mt-3 max-w-none [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-2 [&_h4]:text-accent [&_h4]:mt-4 [&_h4]:mb-2 [&_h4]:font-mono [&_h4]:text-xs [&_h4]:font-semibold [&_h4]:tracking-wider [&_h4]:uppercase [&_li]:my-1.5 [&_li]:print:break-inside-avoid">
 						<Content />
 					</div>
 					<TagList tags={job.data.stack} />

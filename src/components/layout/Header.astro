@@ -1,15 +1,14 @@
 ---
 import ThemeToggle from "@/components/ThemeToggle.astro";
-import { siteConfig } from "@/site.config";
 ---
 
-<header class="mb-10 flex items-center justify-between print:mb-4">
-	<a class="inline-flex items-center" href="/">
-		<span class="text-global-text text-xl font-bold sm:text-2xl">{siteConfig.title}</span>
+<header class="mb-6 flex items-center justify-between sm:mb-8 print:mb-3">
+	<a class="text-muted hover:text-accent font-mono text-xs transition-colors" href="/">
+		jirigrill.com
 	</a>
 	<div class="flex items-center gap-3 print:hidden">
 		<button
-			class="text-muted hover:text-accent hover:border-accent/40 cursor-pointer rounded-md border border-current/15 px-2.5 py-1 text-xs transition-colors"
+			class="text-muted hover:text-accent hover:border-accent/40 focus-visible:outline-accent cursor-pointer rounded-md border border-current/20 px-2.5 py-1 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
 			id="print-cv"
 			type="button"
 		>

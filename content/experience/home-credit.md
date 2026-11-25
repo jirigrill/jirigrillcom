@@ -9,6 +9,6 @@ stack: [AWS, Keboola, Snowflake, Python, SQL, Tableau, Team Leadership]
 summary: Led cloud data architecture and a small engineering team to modernize analytics for 50+ data analysts.
 ---
 
-- **On-Premise to Cloud Migration**: Architected and drove the migration from an on-premise **Oracle and Hadoop** stack to a cloud-native data platform on **AWS and Keboola**.
-- **Internal Analytics Platform**: Designed and built an internal data platform serving **50+ data analysts**, leading a small team of data and software engineers.
-- **BI Tooling & Adoption**: Defined the cloud workflow transition around analyst pain points, selected **Tableau** against user requirements, and drove adoption across teams.
+- **On-Premise to Cloud Migration**: Architected and drove the migration from legacy on-premise **Oracle and Hadoop** pipelines to a cloud-native data platform on **AWS, Keboola, and Snowflake**.
+- **Self-Serve Data Platform & Team Leadership**: Led a small team of data and software engineers to design, build, and operate an internal analytics platform in **Python and SQL** serving **50+ data analysts**.
+- **BI Layer Consolidation**: Evaluated and standardized on **Tableau** against analyst requirements, transitioning reporting workflows onto the new cloud stack and driving adoption across teams.

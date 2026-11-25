@@ -2,15 +2,20 @@
 role: Senior Software Engineer
 company: Workday
 companyUrl: "https://www.workday.com"
-start: "2019"
+start: "2019-07"
 end: "2026-10"
 location: Prague, Czechia
-stack: [Python, LangGraph, Evals, dbt, GCP, Looker Studio, Metabase, Docker, CI/CD]
-summary: Built production AI agents, enterprise analytics data products, and greenfield data platforms for Workday's People Analytics organization.
+stack: [Python, SQL, LangGraph, LangSmith, Evals, dbt, BigQuery, Cloud Run, Looker Studio, Metabase]
+summary: Hands-on IC across Workday's People Analytics organization — building enterprise data products and internal platforms before transitioning to production AI agents.
 ---
 
-- **Decision Intelligence Agent (2026 flagship)**: Built the HR domain of Workday's [Decision Intelligence Agent](https://www.workday.com/en-us/ai-agents/decision-intelligence.html) with **LangGraph** — implementing agent tools, skills, context management, and tuned system prompts.
-- **AI Evaluation & Observability**: Built custom automated evaluators for tool calling, task completion, and LLM-as-a-judge scoring, paired with **LangSmith** trace observability to measure and improve agent reliability.
-- **Augmented Analytics Data Sources**: Designed data models and production pipelines powering [Workday Augmented Analytics](https://www.workday.com/en-us/ai-platform/augmented-analytics-software.html), impacting **hundreds of enterprise customers**.
-- **Internal Adoption Platform (0 → 1)**: Architected a greenfield analytics platform (**dbt**, **GCP**, **Looker Studio**) to track customer adoption of Augmented Analytics, establishing the single source of truth for product and leadership stakeholders.
-- **Data Quality Application**: Built a data quality application that visualizes problematic customer data and its downstream impact, helping customers deploy People Analytics faster.
+#### AI Agent Engineering (2024–2026)
+
+- **Decision Intelligence Agent (HR domain)**: Built the HR domain workflows of Workday's [Decision Intelligence Agent](https://www.workday.com/en-us/ai-agents/decision-intelligence.html) in **Python** and **LangGraph** — implementing domain tools, agent skills, context management, and prompt contracts over structured enterprise HR data.
+- **Automated Eval & Trace Pipeline**: Built custom automated evaluators covering tool-call correctness, task completion, and LLM-as-a-judge scoring, paired with **LangSmith** trace observability to surface failure modes and improve agent reliability.
+
+#### Enterprise Data Products & Platforms (2019–2024)
+
+- **Augmented Analytics Data Layer**: Designed data models and production **Python and SQL** pipelines powering [Workday Augmented Analytics](https://www.workday.com/en-us/ai-platform/augmented-analytics-software.html), serving **hundreds of enterprise customers**.
+- **Adoption Analytics Platform (0 → 1)**: Architected a greenfield analytics platform (**dbt**, **BigQuery**, **Cloud Run**, **Looker Studio**) tracking customer adoption of Augmented Analytics, replacing ad-hoc reporting for product and leadership teams.
+- **Customer Data Quality Diagnostics**: Built an internal **Python and SQL** data quality application that surfaces problematic customer source data and traces its downstream impact, helping customers deploy People Analytics faster.

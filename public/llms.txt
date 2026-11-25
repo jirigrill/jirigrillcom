@@ -1,0 +1,60 @@
+# Jiří Grill
+
+> Senior / Staff AI & Data Platform Engineer · Prague, Czechia · Open to Prague, Relocation, or Remote (CET / GMT)
+
+Hands-on IC engineer with 10+ years building enterprise data platforms and analytics products, and the last 2 years shipping production AI agents at Workday (until Oct 2026). I work at the layer where enterprise agents succeed or fail: domain tooling, context and data modeling, and automated evaluation suites. Previously led cloud data platform architecture and a small engineering team at Home Credit Vietnam. Taking a planned sabbatical and open to conversations about my next role.
+
+## Links
+- Website: https://jirigrill.com
+- GitHub: https://github.com/jirigrill
+- LinkedIn: https://cz.linkedin.com/in/jirigrill
+- Email: hi@jirigrill.com
+
+## Target Roles & Availability
+- Roles: Senior / Staff AI Engineer, Data Platform Engineer, Analytics Engineer (IC)
+- Location: Prague, Relocation, or Remote (CET / GMT)
+- Status: Planned sabbatical; open to conversations about next role
+
+## Core Stack
+- AI Engineering: LangGraph, LangSmith, RAG, custom evals, prompt engineering, agent tools
+- Data Platforms: dbt, BigQuery, Snowflake, Keboola, GCP, AWS, SQL, Python
+- Analytics & Data Modeling: Looker Studio, Metabase, Tableau, GoodData
+
+## Work Experience
+
+### Senior Software Engineer — Workday (2019 – Oct 2026 · Prague, Czechia)
+Hands-on IC across Workday's People Analytics organization — building enterprise data products and internal platforms before transitioning to production AI agents.
+
+**AI Agent Engineering (2024–2026)**
+- Decision Intelligence Agent (HR domain): Built the HR domain workflows of Workday's Decision Intelligence Agent (https://www.workday.com/en-us/ai-agents/decision-intelligence.html) in Python and LangGraph — implementing domain tools, agent skills, context management, and prompt contracts over structured enterprise HR data.
+- Automated Eval & Trace Pipeline: Built custom automated evaluators covering tool-call correctness, task completion, and LLM-as-a-judge scoring, paired with LangSmith trace observability to surface failure modes and improve agent reliability.
+
+**Enterprise Data Products & Platforms (2019–2024)**
+- Augmented Analytics Data Layer: Designed data models and production Python and SQL pipelines powering Workday Augmented Analytics (https://www.workday.com/en-us/ai-platform/augmented-analytics-software.html), serving hundreds of enterprise customers.
+- Adoption Analytics Platform (0 → 1): Architected a greenfield analytics platform (dbt, BigQuery, Cloud Run, Looker Studio) tracking customer adoption of Augmented Analytics, replacing ad-hoc reporting for product and leadership teams.
+- Customer Data Quality Diagnostics: Built an internal Python and SQL data quality application that surfaces problematic customer source data and traces its downstream impact, helping customers deploy People Analytics faster.
+
+Stack: Python, SQL, LangGraph, LangSmith, Evals, dbt, BigQuery, Cloud Run, Looker Studio, Metabase
+
+### Data Solution Architect — Home Credit Vietnam (2017 – 2019 · Ho Chi Minh City, Vietnam)
+Led cloud data architecture and a small engineering team to modernize analytics for 50+ data analysts.
+- On-Premise to Cloud Migration: Architected and drove the migration from legacy on-premise Oracle and Hadoop pipelines to a cloud-native data platform on AWS, Keboola, and Snowflake.
+- Self-Serve Data Platform & Team Leadership: Led a small team of data and software engineers to design, build, and operate an internal analytics platform in Python and SQL serving 50+ data analysts.
+- BI Layer Consolidation: Evaluated and standardized on Tableau against analyst requirements, transitioning reporting workflows onto the new cloud stack and driving adoption across teams.
+
+Stack: AWS, Keboola, Snowflake, Python, SQL, Tableau, Team Leadership
+
+### Business Intelligence Developer — MallGroup (2015 – 2017 · Prague, Czechia)
+End-to-end BI development across SQL, data warehousing, and reporting for four core business units.
+- Designed and delivered BI dashboards and operational reports for sales, finance, marketing, and logistics teams.
+- Worked across SQL, the data warehouse, and the visualization layer to turn recurring business questions into self-serve analyses.
+
+Stack: SQL, Keboola, Data Warehousing, BI & Visualization
+
+## Education
+- M.Sc. in Management of Information Systems · Czech Technical University in Prague · 2012–2015
+
+## Outside Work
+- Interests: AI, Rust, Go, Homelab, Side projects, Bitcoin
+- Attended Chaincode Labs' BOSS protocol engineering seminars in 2025 (https://github.com/jirigrill/boss-2025) and 2026 (https://github.com/jirigrill/boss-2026).
+- Enjoys reading (https://www.goodreads.com/user/show/122007272-jiri-grill), traveling, board games, swimming, and crossfit.

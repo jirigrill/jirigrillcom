@@ -1,35 +1,23 @@
 <script is:inline>
 	(() => {
 		const media = window.matchMedia("(prefers-color-scheme: dark)");
-
-		function readStoredTheme() {
-			try {
-				const stored = localStorage.getItem("theme");
-				return stored === "light" || stored === "dark" ? stored : null;
-			} catch {
-				return null;
-			}
-		}
+		let overridden = false;
 
 		function applyTheme(theme) {
 			document.documentElement.setAttribute("data-theme", theme);
 		}
 
-		let stored = readStoredTheme();
-		applyTheme(stored ?? (media.matches ? "dark" : "light"));
+		applyTheme(media.matches ? "dark" : "light");
 
 		media.addEventListener("change", (event) => {
-			if (!stored) applyTheme(event.matches ? "dark" : "light");
+			if (!overridden) applyTheme(event.matches ? "dark" : "light");
 		});
 
 		document.addEventListener("theme-change", (event) => {
 			const theme = event.detail?.theme;
 			if (theme !== "light" && theme !== "dark") return;
-			stored = theme;
+			overridden = theme !== (media.matches ? "dark" : "light");
 			applyTheme(theme);
-			try {
-				localStorage.setItem("theme", theme);
-			} catch {}
 		});
 	})();
 </script>
