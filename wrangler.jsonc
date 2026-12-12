@@ -1,0 +1,19 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "jirigrillcom",
+	"compatibility_date": "2026-12-12",
+	"assets": {
+		"directory": "./dist",
+		"not_found_handling": "404-page"
+	},
+	"routes": [
+		{
+			"pattern": "jirigrill.com",
+			"custom_domain": true
+		},
+		{
+			"pattern": "www.jirigrill.com",
+			"custom_domain": true
+		}
+	]
+}
