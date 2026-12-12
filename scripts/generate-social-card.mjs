@@ -6,15 +6,6 @@ import sharp from "sharp";
 const ROOT = process.cwd();
 const OUT_PATH = path.join(ROOT, "public", "social-card.png");
 
-function readFont(candidates) {
-	for (const candidate of candidates) {
-		if (fs.existsSync(candidate)) {
-			return fs.readFileSync(candidate);
-		}
-	}
-	throw new Error(`No matching font found in: ${candidates.join(", ")}`);
-}
-
 async function fetchGoogleFont(family, weight) {
 	const cssUrl = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(family)}:wght@${weight}&display=swap`;
 	const css = await fetch(cssUrl, {
@@ -37,19 +28,11 @@ async function fetchGoogleFont(family, weight) {
 	return Buffer.from(await fontRes.arrayBuffer());
 }
 
-const [interRegular, interBold, ptSerifRegular] = await Promise.all([
+const [interRegular, interMedium, interBold, ptSerifRegular] = await Promise.all([
 	fetchGoogleFont("Inter", 400),
+	fetchGoogleFont("Inter", 500),
 	fetchGoogleFont("Inter", 700),
 	fetchGoogleFont("PT Serif", 400),
-]);
-
-const monoRegular = readFont([
-	"/System/Library/Fonts/Supplemental/Courier New.ttf",
-	"/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
-]);
-const monoBold = readFont([
-	"/System/Library/Fonts/Supplemental/Courier New Bold.ttf",
-	"/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf",
 ]);
 
 const card = {
@@ -107,9 +90,8 @@ const card = {
 													type: "div",
 													props: {
 														style: {
-															fontFamily: "Mono",
-															fontSize: "21px",
-															fontWeight: 700,
+															fontSize: "20px",
+															fontWeight: 500,
 															color: "#cba6f7",
 															letterSpacing: "0.02em",
 														},
@@ -175,7 +157,6 @@ const card = {
 												borderRadius: "14px",
 												backgroundColor: "#252538",
 												border: "1px solid rgba(166, 173, 200, 0.22)",
-												fontFamily: "Mono",
 												fontSize: "21px",
 											},
 											children: [
@@ -188,7 +169,7 @@ const card = {
 																type: "div",
 																props: {
 																	style: {
-																		width: "92px",
+																		width: "84px",
 																		fontWeight: 700,
 																		color: "#cba6f7",
 																	},
@@ -215,7 +196,7 @@ const card = {
 																type: "div",
 																props: {
 																	style: {
-																		width: "92px",
+																		width: "84px",
 																		fontWeight: 700,
 																		color: "#cba6f7",
 																	},
@@ -264,9 +245,9 @@ const card = {
 										type: "div",
 										props: {
 											style: {
-												fontFamily: "Mono",
-												fontSize: "24px",
+												fontSize: "23px",
 												fontWeight: 700,
+												letterSpacing: "0.01em",
 												color: "#cba6f7",
 											},
 											children: "jirigrill.com",
@@ -287,10 +268,9 @@ const svg = await satori(card, {
 	height: 630,
 	fonts: [
 		{ name: "Inter", data: interRegular, weight: 400, style: "normal" },
+		{ name: "Inter", data: interMedium, weight: 500, style: "normal" },
 		{ name: "Inter", data: interBold, weight: 700, style: "normal" },
 		{ name: "PT Serif", data: ptSerifRegular, weight: 400, style: "normal" },
-		{ name: "Mono", data: monoRegular, weight: 400, style: "normal" },
-		{ name: "Mono", data: monoBold, weight: 700, style: "normal" },
 	],
 });
 
