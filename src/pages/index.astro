@@ -4,20 +4,19 @@ import { getExperience } from "@/data/experience";
 import PageLayout from "@/layouts/Base.astro";
 import { siteConfig } from "@/site.config";
 
-const [jobs, aboutEntry, outsideWorkEntry] = await Promise.all([
+const [jobs, aboutEntry, cvEntry] = await Promise.all([
 	getExperience(),
 	getEntry("about", "about"),
-	getEntry("outsideWork", "outside-work"),
+	getEntry("cv", "summary"),
 ]);
 
-if (!aboutEntry || !outsideWorkEntry) {
-	throw new Error("Missing required content/about.md or content/outside-work.md");
+if (!aboutEntry || !cvEntry) {
+	throw new Error("Missing required content/about.md or content/cv/summary.md");
 }
 
 const { Content: AboutContent } = await render(aboutEntry);
-const { Content: OutsideWorkContent } = await render(outsideWorkEntry);
 const about = aboutEntry.data;
-const outsideWork = outsideWorkEntry.data;
+const cv = cvEntry.data;
 
 const canonicalTopics = [
 	"AI Agent Engineering",
@@ -30,7 +29,7 @@ const canonicalTopics = [
 const seenSkills = new Set<string>();
 const knowsAbout = [
 	...canonicalTopics,
-	...about.coreStack.flatMap(({ tools }) =>
+	...cv.coreStack.flatMap(({ tools }) =>
 		tools
 			.split(",")
 			.map((s) => s.trim())
@@ -76,21 +75,9 @@ const personSchema = {
 	}}
 >
 	<section id="about">
+		<h1 class="sr-only">{siteConfig.title}</h1>
 		<div class="site-prose">
 			<AboutContent />
-			<OutsideWorkContent />
 		</div>
-
-		{
-			outsideWork.interests.length > 0 && (
-				<ul class="mt-6 flex flex-wrap gap-2" role="list">
-					{outsideWork.interests.map((interest) => (
-						<li class="text-muted rounded-full border border-current/20 px-3 py-1 font-mono text-sm">
-							{interest}
-						</li>
-					))}
-				</ul>
-			)
-		}
 	</section>
 </PageLayout>

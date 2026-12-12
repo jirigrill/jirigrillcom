@@ -4,9 +4,9 @@ Personal website, writing, and CV for Jiří Grill, built with [Astro](https://a
 
 ## Structure
 
-- **About (`/`)** — Short bio from `content/about.md` and `content/outside-work.md`.
-- **Writing (`/writing`, `/writing/[slug]`)** — Engineering notes and case studies from `content/blog/` (`/blog` redirects to `/writing`).
-- **CV (`/cv`)** — Full professional profile, core stack, work experience from `content/experience/`, education, and downloadable 1-page PDF (`/jiri-grill-cv.pdf`).
+- **About (`/`)** — Short bio and links from `content/about.md`.
+- **Writing (`/writing`, `/writing/[slug]`)** — Engineering notes and case studies from `content/writing/`.
+- **CV (`/cv`)** — Full professional profile from `content/cv/summary.md`, work experience from `content/cv/experience/`, and downloadable 1-page PDF (`/jiri-grill-cv.pdf`).
 - **LLM-readable profile (`/llms.txt`)** — Plain-text summary generated from the same content collections.
 
 All pages share a unified two-column layout (`src/layouts/Base.astro` + `src/components/layout/Sidebar.astro`), system-synced light/dark theme (`Catppuccin` palette), `Inter` + `PT Serif` typography, and contact icon links in the footer (`src/components/layout/Footer.astro`).
@@ -29,8 +29,8 @@ Requires Node.js (see `.nvmrc`) and `pnpm`.
 
 ## Adding Content
 
-- **New article:** Add a `.md` or `.mdx` file in `content/blog/` with `title`, `description`, `pubDate`, and optional `tags` / `draft` frontmatter.
-- **CV updates:** Edit `content/about.md`, `content/outside-work.md`, or `content/experience/*.md`, then run `pnpm build && pnpm pdf` to update the downloadable PDF.
+- **New article:** Add a `.md` or `.mdx` file in `content/writing/` with `title`, `description`, `pubDate`, and optional `tags` / `draft` frontmatter.
+- **CV updates:** Edit `content/cv/summary.md` or `content/cv/experience/*.md`, then run `pnpm build && pnpm pdf` to update the downloadable PDF.
 
 ## License
 

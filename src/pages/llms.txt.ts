@@ -1,7 +1,7 @@
 import { getEntry } from "astro:content";
 import type { APIRoute } from "astro";
-import { formatPostDate, getBlogPosts } from "@/data/blog";
 import { getExperience } from "@/data/experience";
+import { formatPostDate, getWritingPosts } from "@/data/writing";
 import { siteConfig } from "@/site.config";
 
 function markdownToPlainText(markdown: string): string {
@@ -13,25 +13,27 @@ function markdownToPlainText(markdown: string): string {
 }
 
 export const GET: APIRoute = async () => {
-	const [aboutEntry, jobs, posts] = await Promise.all([
+	const [aboutEntry, cvEntry, jobs, posts] = await Promise.all([
 		getEntry("about", "about"),
+		getEntry("cv", "summary"),
 		getExperience(),
-		getBlogPosts(),
+		getWritingPosts(),
 	]);
 
-	if (!aboutEntry) {
-		throw new Error("Missing required content/about.md");
+	if (!aboutEntry || !cvEntry) {
+		throw new Error("Missing required content/about.md or content/cv/summary.md");
 	}
 
 	const about = aboutEntry.data;
+	const cv = cvEntry.data;
 
 	const lines: string[] = [
 		`# ${siteConfig.author}`,
 		"",
-		`> ${about.title} · ${about.location}`,
-		...(about.headline && about.headline !== about.title ? [`> ${about.headline}`] : []),
+		`> ${cv.title} · ${cv.location}`,
+		...(cv.headline && cv.headline !== cv.title ? [`> ${cv.headline}`] : []),
 		"",
-		markdownToPlainText(aboutEntry.body ?? ""),
+		markdownToPlainText(cvEntry.body ?? ""),
 		"",
 		"## Links",
 		`- Website: ${siteConfig.url.replace(/\/$/, "")}`,
@@ -45,13 +47,13 @@ export const GET: APIRoute = async () => {
 		"",
 	];
 
-	if (about.availability) {
-		lines.push("## Target Roles & Availability", `- ${about.availability}`, "");
+	if (cv.availability) {
+		lines.push("## Target Roles & Availability", `- ${cv.availability}`, "");
 	}
 
-	if (about.coreStack.length > 0) {
+	if (cv.coreStack.length > 0) {
 		lines.push("## Core Stack");
-		for (const { area, tools } of about.coreStack) {
+		for (const { area, tools } of cv.coreStack) {
 			lines.push(`- ${area}: ${tools}`);
 		}
 		lines.push("");
@@ -73,8 +75,8 @@ export const GET: APIRoute = async () => {
 		}
 	}
 
-	if (about.education) {
-		lines.push("## Education", `- ${about.education}`, "");
+	if (cv.education) {
+		lines.push("## Education", `- ${cv.education}`, "");
 	}
 
 	if (posts.length > 0) {

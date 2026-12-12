@@ -1,15 +1,6 @@
 ---
 title: Senior AI & Data Platform Engineer
-description: Hands-on Senior Software Engineer (ex-Workday) building production LLM agent systems, safety guardrails, evaluation suites, and cloud data platforms.
-headline: Senior AI & Data Platform Engineer
-location: Prague, Czechia
-availability: Open to Senior AI & Data Platform roles · Available immediately · Prague, Relocation, or Remote (CET / GMT)
-education: M.Sc. in Management of Information Systems · Czech Technical University in Prague · 2012–2015
-coreStack:
-  - area: AI Engineering
-    tools: Python, LLMs, LangGraph, LangSmith, Agent Guardrails, Evals, HITL
-  - area: Data & Delivery
-    tools: SQL, ETL, dbt, BigQuery, Snowflake, GCP, AWS, Keboola, Data Modeling, Docker, CI/CD
+description: Senior software engineer in Prague working at the intersection of AI engineering and data platforms.
 links:
   - label: Email
     href: mailto:hi@jirigrill.com
@@ -22,4 +13,8 @@ links:
     printLabel: github.com/jirigrill
 ---
 
-Hands-on Senior Software Engineer (Workday, 2019–2026) building production LLM agent systems and cloud data platforms. Recent work spans LangGraph agent workflows over structured enterprise HR data, agent guardrails, and automated evaluation suites, built on a decade of SQL, data modeling, and analytics systems across Workday and Home Credit.
+Senior software engineer based in Prague working at the intersection of AI engineering and data platforms. Previously at [Workday](https://www.workday.com) and [Home Credit](https://www.homecredit.vn), where I spent a decade building large-scale data systems and, more recently, production LLM agent workflows and safety tooling.
+
+I'm fascinated by practical AI/LLM systems and spend much of my spare technical time experimenting with agents, coding pipelines, and new tooling. I also follow Bitcoin closely and have joined several Chaincode Labs seminars, including BOSS [2025](https://github.com/jirigrill/boss-2025/) and [2026](https://github.com/jirigrill/boss-2026/).
+
+Most of my free time goes to my family, traveling, and board games. I also enjoy [reading](https://www.goodreads.com/user/show/122007272-jiri-grill), swimming, and CrossFit.

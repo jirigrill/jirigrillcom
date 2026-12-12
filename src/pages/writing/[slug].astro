@@ -1,11 +1,11 @@
 ---
 import { render } from "astro:content";
 import readingTime from "reading-time";
-import { type BlogEntry, formatPostDate, getBlogPosts } from "@/data/blog";
+import { formatPostDate, getWritingPosts, type WritingEntry } from "@/data/writing";
 import PageLayout from "@/layouts/Base.astro";
 
 export async function getStaticPaths() {
-	const posts = await getBlogPosts();
+	const posts = await getWritingPosts();
 	return posts.map((post) => ({
 		params: { slug: post.id },
 		props: { post },
@@ -13,7 +13,7 @@ export async function getStaticPaths() {
 }
 
 interface Props {
-	post: BlogEntry;
+	post: WritingEntry;
 }
 
 const { post } = Astro.props;

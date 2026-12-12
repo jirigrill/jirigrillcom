@@ -7,18 +7,6 @@ const about = defineCollection({
 	schema: z.object({
 		title: z.string(),
 		description: z.string(),
-		headline: z.string(),
-		location: z.string(),
-		availability: z.string().optional(),
-		education: z.string().optional(),
-		coreStack: z
-			.array(
-				z.object({
-					area: z.string(),
-					tools: z.string(),
-				}),
-			)
-			.default([]),
 		links: z
 			.array(
 				z.object({
@@ -31,16 +19,28 @@ const about = defineCollection({
 	}),
 });
 
-const outsideWork = defineCollection({
-	loader: glob({ base: "./content", pattern: "outside-work.md" }),
+const cv = defineCollection({
+	loader: glob({ base: "./content/cv", pattern: "summary.md" }),
 	schema: z.object({
 		title: z.string(),
-		interests: z.array(z.string()).default([]),
+		description: z.string(),
+		headline: z.string(),
+		location: z.string(),
+		availability: z.string().optional(),
+		education: z.string().optional(),
+		coreStack: z
+			.array(
+				z.object({
+					area: z.string(),
+					tools: z.string(),
+				}),
+			)
+			.default([]),
 	}),
 });
 
 const experience = defineCollection({
-	loader: glob({ base: "./content/experience", pattern: "**/*.{md,mdx}" }),
+	loader: glob({ base: "./content/cv/experience", pattern: "**/*.{md,mdx}" }),
 	schema: z.object({
 		role: z.string().max(60),
 		company: z.string(),
@@ -56,8 +56,8 @@ const experience = defineCollection({
 	}),
 });
 
-const blog = defineCollection({
-	loader: glob({ base: "./content/blog", pattern: "**/*.{md,mdx}" }),
+const writing = defineCollection({
+	loader: glob({ base: "./content/writing", pattern: "**/*.{md,mdx}" }),
 	schema: z.object({
 		title: z.string(),
 		description: z.string(),
@@ -68,4 +68,4 @@ const blog = defineCollection({
 	}),
 });
 
-export const collections = { about, outsideWork, experience, blog };
+export const collections = { about, cv, experience, writing };
