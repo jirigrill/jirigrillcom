@@ -1,0 +1,503 @@
+---
+import ChartFigure from "./ChartFigure.astro";
+---
+
+<ChartFigure
+	subtitle="Each ticket runs in an isolated git worktree + macOS Seatbelt sandbox, passes a fast deterministic gate, then undergoes dual-verifier review with debate & consensus."
+	title="sandcastle-runner Execution Pipeline"
+>
+	<div class="overflow-x-auto">
+		<svg
+			aria-label="sandcastle-runner pipeline diagram: GitHub Spec to DAG Scheduler to Worktree and Seatbelt Sandbox to Builder Agent to Deterministic Gate to parallel Verifier 1 and Verifier 2 to Both Approve decision with Debate and Consensus fix loop back to Builder, then Merge to Integration Branch and Full-Branch Final Review, Final Fix, and E2E"
+			class="h-auto w-full min-w-[640px]"
+			role="img"
+			viewBox="0 0 860 300"
+		>
+			<defs>
+				<marker
+					id="arrow-muted"
+					markerHeight="7"
+					markerWidth="7"
+					orient="auto-start-reverse"
+					refX="6"
+					refY="3.5"
+					viewBox="0 0 7 7"
+				>
+					<path d="M 0 0 L 7 3.5 L 0 7 z" fill="var(--color-muted)" />
+				</marker>
+				<marker
+					id="arrow-good"
+					markerHeight="7"
+					markerWidth="7"
+					orient="auto-start-reverse"
+					refX="6"
+					refY="3.5"
+					viewBox="0 0 7 7"
+				>
+					<path d="M 0 0 L 7 3.5 L 0 7 z" fill="var(--color-chart-good)" />
+				</marker>
+				<marker
+					id="arrow-bad"
+					markerHeight="7"
+					markerWidth="7"
+					orient="auto-start-reverse"
+					refX="6"
+					refY="3.5"
+					viewBox="0 0 7 7"
+				>
+					<path d="M 0 0 L 7 3.5 L 0 7 z" fill="var(--color-chart-bad)" />
+				</marker>
+				<marker
+					id="arrow-accent"
+					markerHeight="7"
+					markerWidth="7"
+					orient="auto-start-reverse"
+					refX="6"
+					refY="3.5"
+					viewBox="0 0 7 7"
+				>
+					<path d="M 0 0 L 7 3.5 L 0 7 z" fill="var(--color-accent)" />
+				</marker>
+			</defs>
+
+			<!-- Row 1: Spec -> Scheduler -> Worktree -> Builder -> Gate -->
+			<!-- Node 1: GitHub Spec -->
+			<rect
+				fill="var(--color-surface)"
+				height="52"
+				rx="8"
+				stroke="var(--color-border-subtle)"
+				stroke-width="1.5"
+				width="126"
+				x="12"
+				y="28"
+			/>
+			<text
+				fill="var(--color-global-text)"
+				font-size="11.5"
+				font-weight="600"
+				text-anchor="middle"
+				x="75"
+				y="50"
+			>
+				GitHub Spec
+			</text>
+			<text fill="var(--color-muted)" font-size="10" text-anchor="middle" x="75" y="66">
+				Sub-Issues DAG
+			</text>
+
+			<!-- Arrow 1->2 -->
+			<line
+				marker-end="url(#arrow-muted)"
+				stroke="var(--color-muted)"
+				stroke-width="1.5"
+				x1="138"
+				x2="164"
+				y1="54"
+				y2="54"
+			/>
+
+			<!-- Node 2: DAG Scheduler -->
+			<rect
+				fill="var(--color-surface)"
+				height="52"
+				rx="8"
+				stroke="var(--color-border-subtle)"
+				stroke-width="1.5"
+				width="134"
+				x="166"
+				y="28"
+			/>
+			<text
+				fill="var(--color-global-text)"
+				font-size="11.5"
+				font-weight="600"
+				text-anchor="middle"
+				x="233"
+				y="50"
+			>
+				DAG Scheduler
+			</text>
+			<text fill="var(--color-muted)" font-size="10" text-anchor="middle" x="233" y="66">
+				Concurrent Workers
+			</text>
+
+			<!-- Arrow 2->3 -->
+			<line
+				marker-end="url(#arrow-muted)"
+				stroke="var(--color-muted)"
+				stroke-width="1.5"
+				x1="300"
+				x2="326"
+				y1="54"
+				y2="54"
+			/>
+
+			<!-- Node 3: Isolated Worktree -->
+			<rect
+				fill="var(--color-surface)"
+				height="52"
+				rx="8"
+				stroke="var(--color-border-subtle)"
+				stroke-width="1.5"
+				width="154"
+				x="328"
+				y="28"
+			/>
+			<text
+				fill="var(--color-global-text)"
+				font-size="11.5"
+				font-weight="600"
+				text-anchor="middle"
+				x="405"
+				y="50"
+			>
+				Isolated Worktree
+			</text>
+			<text fill="var(--color-muted)" font-size="10" text-anchor="middle" x="405" y="66">
+				macOS Seatbelt Sandbox
+			</text>
+
+			<!-- Arrow 3->4 -->
+			<line
+				marker-end="url(#arrow-muted)"
+				stroke="var(--color-muted)"
+				stroke-width="1.5"
+				x1="482"
+				x2="508"
+				y1="54"
+				y2="54"
+			/>
+
+			<!-- Node 4: Builder Agent -->
+			<rect
+				fill="color-mix(in srgb, var(--color-accent) 12%, var(--color-surface))"
+				height="52"
+				rx="8"
+				stroke="var(--color-accent)"
+				stroke-width="1.5"
+				width="130"
+				x="510"
+				y="28"
+			/>
+			<text
+				fill="var(--color-global-text)"
+				font-size="11.5"
+				font-weight="700"
+				text-anchor="middle"
+				x="575"
+				y="50"
+			>
+				Builder Agent
+			</text>
+			<text fill="var(--color-accent)" font-size="10" text-anchor="middle" x="575" y="66">
+				deepseek-v4.1-flash
+			</text>
+
+			<!-- Arrow 4->5 -->
+			<line
+				marker-end="url(#arrow-muted)"
+				stroke="var(--color-muted)"
+				stroke-width="1.5"
+				x1="640"
+				x2="668"
+				y1="54"
+				y2="54"
+			/>
+
+			<!-- Node 5: Deterministic Gate -->
+			<rect
+				fill="var(--color-surface)"
+				height="52"
+				rx="8"
+				stroke="var(--color-chart-blue)"
+				stroke-width="1.5"
+				width="174"
+				x="670"
+				y="28"
+			/>
+			<text
+				fill="var(--color-global-text)"
+				font-size="11.5"
+				font-weight="600"
+				text-anchor="middle"
+				x="757"
+				y="50"
+			>
+				Deterministic Gate
+			</text>
+			<text fill="var(--color-muted)" font-size="10" text-anchor="middle" x="757" y="66">
+				typecheck + lint + tests
+			</text>
+
+			<!-- Gate Fail loop back to Builder -->
+			<path
+				d="M 757 28 L 757 12 L 575 12 L 575 26"
+				fill="none"
+				marker-end="url(#arrow-bad)"
+				stroke="var(--color-chart-bad)"
+				stroke-dasharray="4 3"
+				stroke-width="1.4"
+			/>
+			<text
+				fill="var(--color-chart-bad)"
+				font-family="ui-monospace, monospace"
+				font-size="9.5"
+				font-weight="600"
+				text-anchor="middle"
+				x="666"
+				y="9"
+			>
+				Fail (retry)
+			</text>
+
+			<!-- Gate Pass down to Verifier 1 & Verifier 2 -->
+			<path
+				d="M 757 80 L 757 110 L 620 110 L 620 128"
+				fill="none"
+				marker-end="url(#arrow-good)"
+				stroke="var(--color-chart-good)"
+				stroke-width="1.5"
+			/>
+			<path
+				d="M 757 110 L 775 110 L 775 128"
+				fill="none"
+				marker-end="url(#arrow-good)"
+				stroke="var(--color-chart-good)"
+				stroke-width="1.5"
+			/>
+			<text
+				fill="var(--color-chart-good)"
+				font-family="ui-monospace, monospace"
+				font-size="9.5"
+				font-weight="600"
+				x="764"
+				y="101"
+			>
+				Pass
+			</text>
+
+			<!-- Row 2: Verifier 1 & Verifier 2 -->
+			<rect
+				fill="var(--color-surface)"
+				height="44"
+				rx="8"
+				stroke="var(--color-chart-teal)"
+				stroke-width="1.5"
+				width="126"
+				x="557"
+				y="130"
+			/>
+			<text
+				fill="var(--color-global-text)"
+				font-size="11.5"
+				font-weight="600"
+				text-anchor="middle"
+				x="620"
+				y="149"
+			>
+				Verifier 1
+			</text>
+			<text fill="var(--color-muted)" font-size="10" text-anchor="middle" x="620" y="164">
+				hy4-flash
+			</text>
+
+			<rect
+				fill="var(--color-surface)"
+				height="44"
+				rx="8"
+				stroke="var(--color-chart-teal)"
+				stroke-width="1.5"
+				width="126"
+				x="712"
+				y="130"
+			/>
+			<text
+				fill="var(--color-global-text)"
+				font-size="11.5"
+				font-weight="600"
+				text-anchor="middle"
+				x="775"
+				y="149"
+			>
+				Verifier 2
+			</text>
+			<text fill="var(--color-muted)" font-size="10" text-anchor="middle" x="775" y="164">
+				qwen3.8-flash
+			</text>
+
+			<!-- Verifiers -> Decision -->
+			<path
+				d="M 620 174 L 620 198 L 697 198 L 697 214"
+				fill="none"
+				marker-end="url(#arrow-muted)"
+				stroke="var(--color-muted)"
+				stroke-width="1.5"
+			/>
+			<path
+				d="M 775 174 L 775 198 L 697 198"
+				fill="none"
+				stroke="var(--color-muted)"
+				stroke-width="1.5"
+			/>
+
+			<!-- Decision Box: Both Approve? -->
+			<rect
+				fill="var(--color-surface)"
+				height="44"
+				rx="22"
+				stroke="var(--color-accent)"
+				stroke-width="1.5"
+				width="142"
+				x="626"
+				y="216"
+			/>
+			<text
+				fill="var(--color-global-text)"
+				font-size="11.5"
+				font-weight="600"
+				text-anchor="middle"
+				x="697"
+				y="242"
+			>
+				Both Approve?
+			</text>
+
+			<!-- Disagree / Reject -> Debate + Consensus -> Builder -->
+			<path
+				d="M 626 238 L 534 238 L 534 176"
+				fill="none"
+				marker-end="url(#arrow-bad)"
+				stroke="var(--color-chart-bad)"
+				stroke-dasharray="4 3"
+				stroke-width="1.5"
+			/>
+			<text
+				fill="var(--color-chart-bad)"
+				font-family="ui-monospace, monospace"
+				font-size="9.5"
+				font-weight="600"
+				text-anchor="middle"
+				x="576"
+				y="231"
+			>
+				Reject / Split
+			</text>
+
+			<!-- Debate + Consensus node -->
+			<rect
+				fill="color-mix(in srgb, var(--color-chart-warn) 12%, var(--color-surface))"
+				height="44"
+				rx="8"
+				stroke="var(--color-chart-warn)"
+				stroke-width="1.5"
+				width="160"
+				x="404"
+				y="130"
+			/>
+			<text
+				fill="var(--color-global-text)"
+				font-size="11"
+				font-weight="600"
+				text-anchor="middle"
+				x="484"
+				y="149"
+			>
+				Debate + Consensus
+			</text>
+			<text fill="var(--color-muted)" font-size="10" text-anchor="middle" x="484" y="164">
+				Fix Rounds (Minimal Diff)
+			</text>
+
+			<!-- Debate -> Builder -->
+			<path
+				d="M 484 130 L 484 102 L 548 102 L 548 82"
+				fill="none"
+				marker-end="url(#arrow-accent)"
+				stroke="var(--color-accent)"
+				stroke-width="1.5"
+			/>
+
+			<!-- Approve -> Merge -> Final Review -->
+			<path
+				d="M 697 260 L 697 282 L 424 282 L 424 262"
+				fill="none"
+				marker-end="url(#arrow-good)"
+				stroke="var(--color-chart-good)"
+				stroke-width="1.5"
+			/>
+			<text
+				fill="var(--color-chart-good)"
+				font-family="ui-monospace, monospace"
+				font-size="9.5"
+				font-weight="600"
+				text-anchor="middle"
+				x="560"
+				y="276"
+			>
+				Approve
+			</text>
+
+			<!-- Node: Merge to Integration -->
+			<rect
+				fill="var(--color-surface)"
+				height="44"
+				rx="8"
+				stroke="var(--color-chart-good)"
+				stroke-width="1.5"
+				width="174"
+				x="337"
+				y="216"
+			/>
+			<text
+				fill="var(--color-global-text)"
+				font-size="11.5"
+				font-weight="600"
+				text-anchor="middle"
+				x="424"
+				y="235"
+			>
+				Merge to Integration
+			</text>
+			<text fill="var(--color-muted)" font-size="10" text-anchor="middle" x="424" y="250">
+				All 8 Tickets Landed
+			</text>
+
+			<!-- Arrow Merge -> Final Review -->
+			<line
+				marker-end="url(#arrow-good)"
+				stroke="var(--color-chart-good)"
+				stroke-width="1.5"
+				x1="337"
+				x2="300"
+				y1="238"
+				y2="238"
+			/>
+
+			<!-- Node: Full-Branch Final Review -->
+			<rect
+				fill="color-mix(in srgb, var(--color-chart-good) 12%, var(--color-surface))"
+				height="44"
+				rx="8"
+				stroke="var(--color-chart-good)"
+				stroke-width="1.5"
+				width="284"
+				x="12"
+				y="216"
+			/>
+			<text
+				fill="var(--color-global-text)"
+				font-size="11.5"
+				font-weight="700"
+				text-anchor="middle"
+				x="154"
+				y="235"
+			>
+				Full-Branch Final Review
+			</text>
+			<text fill="var(--color-muted)" font-size="10" text-anchor="middle" x="154" y="250">
+				Final Fix Pass + Offline Chromium E2E
+			</text>
+		</svg>
+	</div>
+</ChartFigure>

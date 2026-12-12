@@ -9,9 +9,15 @@ const { showPrint = true } = Astro.props;
 ---
 
 <header class="mb-6 flex items-center justify-between sm:mb-8 print:hidden">
-	<a class="text-muted hover:text-accent font-mono text-sm transition-colors" href="/">
-		jirigrill.com
-	</a>
+	<nav aria-label="Primary" class="flex items-center gap-3 font-mono text-sm">
+		<a class="text-muted hover:text-accent transition-colors" href="/">
+			jirigrill.com
+		</a>
+		<span class="text-muted/50" aria-hidden="true">/</span>
+		<a class="text-muted hover:text-accent transition-colors" href="/blog">
+			blog
+		</a>
+	</nav>
 	<div class="flex items-center gap-3">
 		{
 			showPrint && (

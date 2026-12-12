@@ -14,6 +14,16 @@
 	--color-muted: light-dark(#64677d, #a6adc8);
 	--color-accent: light-dark(#8839ef, #cba6f7);
 	--color-link: var(--color-accent);
+	--color-surface: light-dark(#e6e9ef, #181825);
+	--color-surface-elevated: light-dark(#f8f9fc, #242437);
+	--color-border-subtle: light-dark(#ccd0da, #313244);
+	--color-chart-run1: light-dark(#7c7f93, #6c7086);
+	--color-chart-run2: light-dark(#8839ef, #cba6f7);
+	--color-chart-good: light-dark(#40a02b, #a6e3a1);
+	--color-chart-bad: light-dark(#d20f39, #f38ba8);
+	--color-chart-warn: light-dark(#df8e1d, #fab387);
+	--color-chart-blue: light-dark(#1e66f5, #89b4fa);
+	--color-chart-teal: light-dark(#179299, #94e2d5);
 }
 
 @layer base {
@@ -54,12 +64,64 @@
 
 @utility prose {
 	--tw-prose-body: var(--color-global-text);
+	--tw-prose-headings: var(--color-global-text);
 	--tw-prose-bold: var(--color-global-text);
 	--tw-prose-bullets: var(--color-muted);
+	--tw-prose-counters: var(--color-muted);
+	--tw-prose-quotes: var(--color-global-text);
+	--tw-prose-quote-borders: var(--color-accent);
 	--tw-prose-code: var(--color-global-text);
-	--tw-prose-hr: 0.5px dashed #666;
+	--tw-prose-hr: var(--color-border-subtle);
 	--tw-prose-links: var(--color-accent);
-	--tw-prose-th-borders: #666;
+	--tw-prose-th-borders: var(--color-border-subtle);
+	--tw-prose-td-borders: var(--color-border-subtle);
+}
+
+.blog-prose :where(blockquote) {
+	border-inline-start: 3px solid var(--color-accent);
+	background: var(--color-surface-elevated);
+	border-radius: 0 0.5rem 0.5rem 0;
+	padding: 0.85rem 1.1rem;
+	font-style: normal;
+}
+
+.blog-prose :where(blockquote p:first-of-type)::before,
+.blog-prose :where(blockquote p:last-of-type)::after {
+	content: none;
+}
+
+.blog-prose :where(:not(pre) > code) {
+	border: 1px solid var(--color-border-subtle);
+	background: var(--color-surface-elevated);
+	border-radius: 0.25rem;
+	padding: 0.1em 0.35em;
+	font-size: 0.875em;
+	font-weight: 500;
+}
+
+.blog-prose :where(:not(pre) > code)::before,
+.blog-prose :where(:not(pre) > code)::after {
+	content: none;
+}
+
+.blog-prose :where(table) {
+	display: block;
+	overflow-x: auto;
+	width: 100%;
+	font-size: 0.875rem;
+	font-variant-numeric: tabular-nums;
+	border-collapse: collapse;
+}
+
+.blog-prose :where(thead th) {
+	border-bottom: 1px solid var(--color-border-subtle);
+	padding: 0.5rem 0.75rem;
+	white-space: nowrap;
+}
+
+.blog-prose :where(tbody td) {
+	border-bottom: 1px solid color-mix(in srgb, var(--color-border-subtle) 65%, transparent);
+	padding: 0.5rem 0.75rem;
 }
 
 @media print {

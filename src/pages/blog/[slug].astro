@@ -1,0 +1,67 @@
+---
+import { render } from "astro:content";
+import readingTime from "reading-time";
+import { type BlogEntry, formatPostDate, getBlogPosts } from "@/data/blog";
+import PageLayout from "@/layouts/Base.astro";
+
+export async function getStaticPaths() {
+	const posts = await getBlogPosts();
+	return posts.map((post) => ({
+		params: { slug: post.id },
+		props: { post },
+	}));
+}
+
+interface Props {
+	post: BlogEntry;
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const cleanBody = (post.body ?? "")
+	.replace(/^import\s+.*$/gm, "")
+	.replace(/<[A-Z][A-Za-z0-9]*\s*\/>/g, "");
+const stats = readingTime(cleanBody);
+---
+
+<PageLayout
+	meta={{
+		title: post.data.title,
+		description: post.data.description,
+		articleDate: post.data.pubDate.toISOString(),
+	}}
+	showPrint={false}
+>
+	<article>
+		<header class="border-border-subtle border-b pb-6">
+			<div class="text-muted flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs">
+				<a class="cactus-link text-muted hover:text-accent" href="/blog">← All posts</a>
+				<span aria-hidden="true">·</span>
+				<time datetime={post.data.pubDate.toISOString()}>
+					{formatPostDate(post.data.pubDate)}
+				</time>
+				<span aria-hidden="true">·</span>
+				<span>{stats.text}</span>
+			</div>
+			<h1 class="text-global-text mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
+				{post.data.title}
+			</h1>
+			<p class="text-muted mt-3 text-base leading-relaxed">{post.data.description}</p>
+			{
+				post.data.tags.length > 0 && (
+					<ul class="mt-4 flex flex-wrap gap-2" role="list">
+						{post.data.tags.map((tag) => (
+							<li class="text-muted border-border-subtle rounded-full border px-2.5 py-0.5 font-mono text-xs">
+								{tag}
+							</li>
+						))}
+					</ul>
+				)
+			}
+		</header>
+
+		<div class="prose blog-prose mt-8 max-w-none leading-relaxed">
+			<Content />
+		</div>
+	</article>
+</PageLayout>

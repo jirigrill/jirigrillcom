@@ -1,0 +1,175 @@
+---
+import { formatDelta, spec15Charts } from "@/data/spec-15-charts";
+import ChartFigure from "./ChartFigure.astro";
+
+const chart = spec15Charts.charts["totals-adjusted"];
+const categories = chart.categories;
+
+const panels = [
+	{
+		key: "totalTokensM",
+		label: "Total Tokens (incl. cache)",
+		series: chart.metrics.totalTokensM,
+		format: (v: number) => `${v.toFixed(1)}M`,
+		lowerIsBetter: true,
+	},
+	{
+		key: "uncachedTokensM",
+		label: "Uncached Tokens",
+		series: chart.metrics.uncachedTokensM,
+		format: (v: number) => `${v.toFixed(1)}M`,
+		lowerIsBetter: true,
+	},
+	{
+		key: "nominalUsd",
+		label: "Nominal USD",
+		series: chart.metrics.nominalUsd,
+		format: (v: number) => `$${v.toFixed(2)}`,
+		lowerIsBetter: true,
+	},
+	{
+		key: "agentTimeMin",
+		label: "Agent-Time",
+		series: chart.metrics.agentTimeMin,
+		format: (v: number) => `${Math.round(v)}m`,
+		lowerIsBetter: true,
+	},
+] as const;
+
+const barMaxH = 104;
+const baselineY = 134;
+---
+
+<ChartFigure
+	footnote="All = every session including retries and timeouts; Merged-only = only sessions whose commits landed in the final branch. Excludes #22 sandbox precondition. Percentages are computed from unrounded values; nominal USD uses models.dev opencode-go list rates."
+	subtitle="Total tokens fell 14.1% overall, while uncached tokens (+23.2%) and nominal USD (+22.4%, $2.38 → $2.92) rose due to deeper verification"
+	title={chart.title}
+>
+	<div class="mb-3 flex flex-wrap items-center gap-4 font-mono text-[11px]">
+		<span class="text-muted inline-flex items-center gap-1.5">
+			<span class="bg-chart-run1 inline-block h-2.5 w-2.5 rounded-xs" />
+			Run 1 (Baseline)
+		</span>
+		<span class="text-muted inline-flex items-center gap-1.5">
+			<span class="bg-chart-run2 inline-block h-2.5 w-2.5 rounded-xs" />
+			Run 2 (Improvements)
+		</span>
+	</div>
+
+	<div class="grid gap-3.5 sm:grid-cols-2">
+		{
+			panels.map((panel) => {
+				const maxVal = Math.max(...panel.series.run1, ...panel.series.run2) * 1.18;
+				return (
+					<div class="border-border-subtle bg-surface/60 rounded-lg border p-3">
+						<div class="text-global-text mb-1 text-center text-xs font-semibold">
+							{panel.label}
+						</div>
+						<svg
+							aria-label={`${panel.label}: All Run 1 ${panel.format(panel.series.run1[0])} vs Run 2 ${panel.format(panel.series.run2[0])}; Merged-only Run 1 ${panel.format(panel.series.run1[1])} vs Run 2 ${panel.format(panel.series.run2[1])}`}
+							class="h-auto w-full"
+							role="img"
+							viewBox="0 0 220 176"
+						>
+							<line
+								stroke="var(--color-border-subtle)"
+								stroke-dasharray="3 3"
+								stroke-width="1"
+								x1="8"
+								x2="212"
+								y1={baselineY - barMaxH * 0.5}
+								y2={baselineY - barMaxH * 0.5}
+							/>
+							<line
+								stroke="var(--color-border-subtle)"
+								stroke-width="1"
+								x1="8"
+								x2="212"
+								y1={baselineY}
+								y2={baselineY}
+							/>
+
+							{categories.map((_cat, idx) => {
+								const i = idx as 0 | 1;
+								const r1 = panel.series.run1[i];
+								const r2 = panel.series.run2[i];
+								const delta = panel.series.deltaPct[i];
+								const h1 = Math.max(4, (r1 / maxVal) * barMaxH);
+								const h2 = Math.max(4, (r2 / maxVal) * barMaxH);
+								const groupX = i === 0 ? 24 : 126;
+								const isGood = panel.lowerIsBetter ? delta < 0 : delta > 0;
+								const shortCat = i === 0 ? "All" : "Merged-only";
+
+								return (
+									<g>
+										<rect
+											fill="var(--color-chart-run1)"
+											height={h1}
+											rx="3"
+											width="30"
+											x={groupX}
+											y={baselineY - h1}
+										/>
+										<text
+											fill="var(--color-muted)"
+											font-family="ui-monospace, monospace"
+											font-size="9.5"
+											text-anchor="middle"
+											x={groupX + 15}
+											y={baselineY - h1 - 5}
+										>
+											{panel.format(r1)}
+										</text>
+
+										<rect
+											fill="var(--color-chart-run2)"
+											height={h2}
+											rx="3"
+											width="30"
+											x={groupX + 36}
+											y={baselineY - h2}
+										/>
+										<text
+											fill="var(--color-global-text)"
+											font-family="ui-monospace, monospace"
+											font-size="9.5"
+											font-weight="600"
+											text-anchor="middle"
+											x={groupX + 51}
+											y={baselineY - h2 - 5}
+										>
+											{panel.format(r2)}
+										</text>
+
+										<text
+											fill="var(--color-muted)"
+											font-size="10.5"
+											font-weight="500"
+											text-anchor="middle"
+											x={groupX + 33}
+											y={baselineY + 16}
+										>
+											{shortCat}
+										</text>
+
+										<text
+											fill={isGood ? "var(--color-chart-good)" : "var(--color-chart-warn)"}
+											font-family="ui-monospace, monospace"
+											font-size="10"
+											font-weight="700"
+											text-anchor="middle"
+											x={groupX + 33}
+											y={baselineY + 32}
+										>
+											{formatDelta(delta)}
+										</text>
+									</g>
+								);
+							})}
+						</svg>
+					</div>
+				);
+			})
+		}
+	</div>
+</ChartFigure>

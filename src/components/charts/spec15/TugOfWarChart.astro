@@ -1,0 +1,232 @@
+---
+import { formatDelta, spec15Charts } from "@/data/spec-15-charts";
+import ChartFigure from "./ChartFigure.astro";
+
+const chart = spec15Charts.charts["builder-vs-verifier-tug-of-war"];
+const scope = chart.scopes.allExcl22;
+const models = chart.byModelAllRawUsd;
+
+const maxTokens = Math.max(...scope.totalTokensM.run1, ...scope.totalTokensM.run2) * 1.1;
+const maxUsd = Math.max(...scope.nominalUsd.run1, ...scope.nominalUsd.run2) * 1.1;
+const maxModelUsd = Math.max(...models.flatMap((m) => [m.run1Usd, m.run2Usd])) * 1.15;
+---
+
+<ChartFigure
+	footnote="Top panels: All sessions excluding #22 (totals $2.38 → $2.92). Verification = Verifier + Debate + Consensus. Bottom panel: All raw sessions including #22 (totals $2.51 → $3.05; qwen3.8-flash cache writes alone were $0.85)."
+	subtitle="Builder tokens fell 55.5% (USD -33.4%) from shell-only + resume, while verification volume nearly doubled on write-priced qwen3.8-flash"
+	title={chart.title}
+>
+	<div class="mb-3 flex flex-wrap items-center gap-4 font-mono text-[11px]">
+		<span class="text-muted inline-flex items-center gap-1.5">
+			<span class="bg-chart-run1 inline-block h-2.5 w-2.5 rounded-xs" />
+			Run 1 (Baseline)
+		</span>
+		<span class="text-muted inline-flex items-center gap-1.5">
+			<span class="bg-chart-run2 inline-block h-2.5 w-2.5 rounded-xs" />
+			Run 2 (Improvements)
+		</span>
+	</div>
+
+	<div class="grid gap-4 sm:grid-cols-2">
+		<!-- Panel 1: Total Tokens by Role -->
+		<div class="border-border-subtle bg-surface/60 rounded-lg border p-3.5">
+			<div class="text-global-text mb-3 text-xs font-semibold">Total Tokens (M) by Role</div>
+			<div class="space-y-4">
+				{
+					scope.categories.map((cat, idx) => {
+						const i = idx as 0 | 1;
+						const r1 = scope.totalTokensM.run1[i];
+						const r2 = scope.totalTokensM.run2[i];
+						const delta = scope.totalTokensM.deltaPct[i];
+						const w1 = (r1 / maxTokens) * 260;
+						const w2 = (r2 / maxTokens) * 260;
+
+						return (
+							<div>
+								<div class="mb-1 flex items-baseline justify-between gap-2">
+									<span class="text-global-text text-xs font-medium">{cat}</span>
+									<span
+										class:list={[
+											"font-mono text-[11px] font-semibold",
+											delta < 0 ? "text-chart-good" : "text-accent",
+										]}
+									>
+										{formatDelta(delta)}
+									</span>
+								</div>
+								<svg
+									aria-label={`${cat} tokens: Run 1 ${r1.toFixed(2)}M, Run 2 ${r2.toFixed(2)}M`}
+									class="h-11 w-full"
+									role="img"
+									viewBox="0 0 330 44"
+								>
+									<rect
+										fill="var(--color-chart-run1)"
+										height="16"
+										rx="3"
+										width={Math.max(4, w1)}
+										x="0"
+										y="2"
+									/>
+									<text
+										fill="var(--color-muted)"
+										font-family="ui-monospace, monospace"
+										font-size="10.5"
+										x={w1 + 6}
+										y="13.5"
+									>
+										{r1.toFixed(1)}M
+									</text>
+									<rect
+										fill="var(--color-chart-run2)"
+										height="16"
+										rx="3"
+										width={Math.max(4, w2)}
+										x="0"
+										y="24"
+									/>
+									<text
+										fill="var(--color-global-text)"
+										font-family="ui-monospace, monospace"
+										font-size="10.5"
+										font-weight="600"
+										x={w2 + 6}
+										y="35.5"
+									>
+										{r2.toFixed(1)}M
+									</text>
+								</svg>
+							</div>
+						);
+					})
+				}
+			</div>
+		</div>
+
+		<!-- Panel 2: Nominal USD by Role -->
+		<div class="border-border-subtle bg-surface/60 rounded-lg border p-3.5">
+			<div class="text-global-text mb-3 text-xs font-semibold">Nominal USD ($) by Role</div>
+			<div class="space-y-4">
+				{
+					scope.categories.map((cat, idx) => {
+						const i = idx as 0 | 1;
+						const r1 = scope.nominalUsd.run1[i];
+						const r2 = scope.nominalUsd.run2[i];
+						const delta = scope.nominalUsd.deltaPct[i];
+						const w1 = (r1 / maxUsd) * 260;
+						const w2 = (r2 / maxUsd) * 260;
+
+						return (
+							<div>
+								<div class="mb-1 flex items-baseline justify-between gap-2">
+									<span class="text-global-text text-xs font-medium">{cat}</span>
+									<span
+										class:list={[
+											"font-mono text-[11px] font-semibold",
+											delta < 0 ? "text-chart-good" : "text-chart-warn",
+										]}
+									>
+										{formatDelta(delta)}
+									</span>
+								</div>
+								<svg
+									aria-label={`${cat} USD: Run 1 $${r1.toFixed(2)}, Run 2 $${r2.toFixed(2)}`}
+									class="h-11 w-full"
+									role="img"
+									viewBox="0 0 330 44"
+								>
+									<rect
+										fill="var(--color-chart-run1)"
+										height="16"
+										rx="3"
+										width={Math.max(4, w1)}
+										x="0"
+										y="2"
+									/>
+									<text
+										fill="var(--color-muted)"
+										font-family="ui-monospace, monospace"
+										font-size="10.5"
+										x={w1 + 6}
+										y="13.5"
+									>
+										${r1.toFixed(2)}
+									</text>
+									<rect
+										fill="var(--color-chart-run2)"
+										height="16"
+										rx="3"
+										width={Math.max(4, w2)}
+										x="0"
+										y="24"
+									/>
+									<text
+										fill="var(--color-global-text)"
+										font-family="ui-monospace, monospace"
+										font-size="10.5"
+										font-weight="600"
+										x={w2 + 6}
+										y="35.5"
+									>
+										${r2.toFixed(2)}
+									</text>
+								</svg>
+							</div>
+						);
+					})
+				}
+			</div>
+		</div>
+	</div>
+
+	<!-- Bottom: Model USD Breakdown -->
+	<div class="border-border-subtle bg-surface/60 mt-4 rounded-lg border p-3.5">
+		<div class="text-global-text mb-2.5 text-xs font-semibold">
+			Nominal USD by Model (All Raw Sessions, incl. #22 — totals $2.51 → $3.05)
+		</div>
+		<div class="space-y-2">
+			{
+				models.map((row) => {
+					const w1 = (row.run1Usd / maxModelUsd) * 260;
+					const w2 = (row.run2Usd / maxModelUsd) * 260;
+					return (
+						<div class="grid items-center gap-1.5 sm:grid-cols-[150px_1fr_140px] sm:gap-3">
+							<span class="text-global-text font-mono text-xs">{row.model}</span>
+							<svg
+								aria-label={`${row.model}: Run 1 $${row.run1Usd.toFixed(2)}, Run 2 $${row.run2Usd.toFixed(2)}`}
+								class="h-5 w-full"
+								preserveAspectRatio="none"
+								role="img"
+								viewBox="0 0 260 20"
+							>
+								<rect
+									fill="var(--color-chart-run1)"
+									height="7"
+									rx="2"
+									width={row.run1Usd > 0 ? Math.max(3, w1) : 0}
+									x="0"
+									y="2"
+								/>
+								<rect
+									fill="var(--color-chart-run2)"
+									height="7"
+									rx="2"
+									width={row.run2Usd > 0 ? Math.max(3, w2) : 0}
+									x="0"
+									y="11"
+								/>
+							</svg>
+							<div class="text-muted text-right font-mono text-[11px] tabular-nums">
+								${row.run1Usd.toFixed(2)} →{" "}
+								<strong class="text-global-text">${row.run2Usd.toFixed(2)}</strong>
+								{row.run2SharePct > 0 && (
+									<span class="text-muted"> ({row.run2SharePct.toFixed(0)}%)</span>
+								)}
+							</div>
+						</div>
+					);
+				})
+			}
+		</div>
+	</div>
+</ChartFigure>

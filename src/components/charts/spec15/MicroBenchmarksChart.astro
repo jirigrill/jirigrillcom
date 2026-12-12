@@ -1,0 +1,149 @@
+---
+import { formatDelta, spec15Charts } from "@/data/spec-15-charts";
+import ChartFigure from "./ChartFigure.astro";
+
+const chart = spec15Charts.charts["micro-benchmarks"];
+
+function isPass(verdict: string): boolean {
+	return verdict.startsWith("PASS");
+}
+
+function formatNum(value: number): string {
+	return Number.isInteger(value) ? String(value) : value.toFixed(2).replace(/\.00$/, "");
+}
+---
+
+<ChartFigure subtitle={chart.subtitle} title={chart.title}>
+	<div class="grid gap-4">
+		{
+			chart.experiments.map((exp) => {
+				const passed = isPass(exp.verdict);
+				const isDiagnosticOnly = exp.metrics.every((m) => m.treatment === null);
+
+				return (
+					<div class="border-border-subtle bg-surface/70 rounded-lg border p-3.5 sm:p-4">
+						<div class="flex flex-wrap items-start justify-between gap-2">
+							<div>
+								<h4 class="text-global-text text-sm font-semibold">{exp.name}</h4>
+								<p class="text-muted mt-0.5 text-xs">
+									<span class="font-medium">
+										{isDiagnosticOnly ? "Goal:" : "Threshold:"}
+									</span>{" "}
+									{exp.decisionThreshold}
+								</p>
+							</div>
+							<span
+								class:list={[
+									"shrink-0 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold",
+									passed
+										? "bg-chart-good/15 text-chart-good"
+										: "bg-chart-warn/15 text-chart-warn",
+								]}
+							>
+								{isDiagnosticOnly ? "PRE-RUN 2 DIAGNOSTIC" : passed ? "PASS" : "REFINED"}
+							</span>
+						</div>
+
+						{isDiagnosticOnly ? (
+							<div class="mt-3 grid gap-2 sm:grid-cols-3">
+								{exp.metrics.map((metric) => {
+									const isPct = metric.label.includes("(%)");
+									const isMs = metric.label.includes("(ms)");
+									const cleanLabel = metric.label.replace(/\s*\((%|ms)\)/, "");
+									const formatted = isPct
+										? `${formatNum(metric.baseline)}%`
+										: isMs
+											? `${formatNum(metric.baseline)} ms`
+											: formatNum(metric.baseline);
+									return (
+										<div class="border-border-subtle/80 bg-surface-elevated rounded-md border px-3 py-2">
+											<div class="text-muted text-[11px]">{cleanLabel}</div>
+											<div class="text-global-text mt-0.5 font-mono text-sm font-bold tabular-nums">
+												{formatted}
+											</div>
+										</div>
+									);
+								})}
+							</div>
+						) : (
+							<div class="mt-3 space-y-2.5">
+								{exp.metrics.map((metric) => {
+									const maxVal = Math.max(metric.baseline, metric.treatment ?? 0, 1);
+									const basePct = (metric.baseline / maxVal) * 100;
+									const treatPct = ((metric.treatment ?? 0) / maxVal) * 100;
+
+									return (
+										<div class="grid items-center gap-1.5 sm:grid-cols-[185px_1fr_auto] sm:gap-3">
+											<div class="text-muted text-xs font-medium">{metric.label}</div>
+
+											<svg
+												aria-label={`${metric.label}: baseline ${metric.baseline}, treatment ${metric.treatment}`}
+												class="h-5 w-full"
+												preserveAspectRatio="none"
+												role="img"
+												viewBox="0 0 200 20"
+											>
+												<rect
+													fill="var(--color-chart-run1)"
+													height="7"
+													rx="2.5"
+													width={Math.max(4, (basePct / 100) * 200)}
+													x="0"
+													y="2"
+												/>
+												<rect
+													fill="var(--color-chart-run2)"
+													height="7"
+													rx="2.5"
+													width={Math.max(4, (treatPct / 100) * 200)}
+													x="0"
+													y="11"
+												/>
+											</svg>
+
+											<div class="flex items-center justify-end gap-2 font-mono text-xs tabular-nums">
+												<span class="text-muted">
+													{formatNum(metric.baseline)} →{" "}
+													<strong class="text-global-text">
+														{formatNum(metric.treatment ?? 0)}
+													</strong>
+												</span>
+												{metric.deltaPct !== null && (
+													<span
+														class:list={[
+															"rounded px-1.5 py-0.5 text-[11px] font-semibold",
+															metric.deltaPct < 0
+																? "bg-chart-good/15 text-chart-good"
+																: "bg-accent/15 text-accent",
+														]}
+													>
+														{formatDelta(metric.deltaPct)}
+													</span>
+												)}
+											</div>
+										</div>
+									);
+								})}
+							</div>
+						)}
+
+						<p class="text-muted border-border-subtle mt-3 border-t pt-2 font-mono text-[11px]">
+							{exp.verdict}
+						</p>
+					</div>
+				);
+			})
+		}
+	</div>
+
+	<div class="text-muted mt-3 flex flex-wrap items-center gap-4 font-mono text-[11px]">
+		<span class="inline-flex items-center gap-1.5">
+			<span class="bg-chart-run1 inline-block h-2.5 w-2.5 rounded-xs" />
+			Baseline (Run 1)
+		</span>
+		<span class="inline-flex items-center gap-1.5">
+			<span class="bg-chart-run2 inline-block h-2.5 w-2.5 rounded-xs" />
+			Treatment (Run 2 change)
+		</span>
+	</div>
+</ChartFigure>

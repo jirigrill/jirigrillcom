@@ -1,7 +1,9 @@
 import { satteri } from "@astrojs/markdown-satteri";
+import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import tailwind from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
+import expressiveCode from "astro-expressive-code";
 import robotsTxt from "astro-robots-txt";
 import webmanifest from "astro-webmanifest";
 import { siteConfig } from "./src/site.config";
@@ -28,6 +30,18 @@ export default defineConfig({
 		}),
 	},
 	integrations: [
+		expressiveCode({
+			themes: ["catppuccin-latte", "catppuccin-mocha"],
+			themeCssSelector: (theme) => `[data-theme='${theme.type}']`,
+			defaultProps: {
+				frame: "none",
+			},
+			styleOverrides: {
+				borderRadius: "0.5rem",
+				codeFontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+			},
+		}),
+		mdx(),
 		sitemap(),
 		robotsTxt(),
 		webmanifest({

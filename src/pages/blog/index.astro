@@ -1,0 +1,51 @@
+---
+import { formatPostDate, getBlogPosts } from "@/data/blog";
+import PageLayout from "@/layouts/Base.astro";
+
+const posts = await getBlogPosts();
+---
+
+<PageLayout
+	meta={{
+		title: "Blog",
+		description: "Engineering notes, benchmarks, and case studies on AI agent systems and software reliability.",
+	}}
+	showPrint={false}
+>
+	<section>
+		<h1 class="text-global-text text-3xl font-bold tracking-tight sm:text-4xl">Blog</h1>
+		<p class="text-muted mt-2 text-base">
+			Engineering notes, A/B benchmarks, and lessons from building autonomous coding pipelines.
+		</p>
+
+		{
+			posts.length === 0 ? (
+				<p class="text-muted mt-8 text-sm">No posts published yet.</p>
+			) : (
+				<ul class="mt-8 space-y-6" role="list">
+					{posts.map((post) => (
+						<li class="border-border-subtle rounded-lg border bg-surface-elevated/60 p-5 transition-colors hover:border-accent/50">
+							<div class="text-muted flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs">
+								<time datetime={post.data.pubDate.toISOString()}>
+									{formatPostDate(post.data.pubDate)}
+								</time>
+								{post.data.tags.length > 0 && (
+									<>
+										<span aria-hidden="true">·</span>
+										<span>{post.data.tags.join(" · ")}</span>
+									</>
+								)}
+							</div>
+							<h2 class="mt-2 text-lg font-bold tracking-tight sm:text-xl">
+								<a class="cactus-link text-global-text" href={`/blog/${post.id}`}>
+									{post.data.title}
+								</a>
+							</h2>
+							<p class="text-muted mt-2 text-sm leading-relaxed">{post.data.description}</p>
+						</li>
+					))}
+				</ul>
+			)
+		}
+	</section>
+</PageLayout>

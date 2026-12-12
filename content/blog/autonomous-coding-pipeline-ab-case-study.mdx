@@ -1,0 +1,244 @@
+---
+title: "Cutting Waste, Paying for Verification: An A/B Case Study of a Software Factory"
+description: "Running the same multi-agent build twice—from green-test theater to real bug hunting."
+pubDate: 2026-12-11
+---
+
+import MicroBenchmarksChart from "@/components/charts/spec15/MicroBenchmarksChart.astro";
+import PerTicketChart from "@/components/charts/spec15/PerTicketChart.astro";
+import PipelineDiagram from "@/components/charts/spec15/PipelineDiagram.astro";
+import QualityAndTestsChart from "@/components/charts/spec15/QualityAndTestsChart.astro";
+import TotalsAdjustedChart from "@/components/charts/spec15/TotalsAdjustedChart.astro";
+import TugOfWarChart from "@/components/charts/spec15/TugOfWarChart.astro";
+import WasteShareChart from "@/components/charts/spec15/WasteShareChart.astro";
+
+Running a software factory once is an anecdote. Running it twice on the same multi-ticket specification—with frozen GitHub issues, isolated micro-benchmarks, and every failed retry counted (except the `#22` sandbox precondition and 4 sessions aborted for a git leak)—shows where agent budgets actually go and where deterministic guardrails backfire.
+
+In this post, I compare **Run 1** (my initial baseline) against **Run 2** (baseline plus targeted pipeline, prompt, and testing changes) using [sandcastle-runner](https://github.com/jirigrill/sandcastle-runner) to build [Spec #15](https://github.com/jirigrill/mountain-panorama/issues/15) in [mountain-panorama](https://github.com/jirigrill/mountain-panorama). The headline result was an inversion: **total tokens dropped 14.1%, yet nominal API spend rose 22.4% ($2.38 → $2.92)**—and Run 2's weather endpoint returned **HTTP 200 OK** where Run 1's returned **HTTP 502** (with caveats; see *Threats to validity*).
+
+Excluding a one-time Playwright browser-cache precondition (`#22`), Run 2 vs. Run 1:
+- **Total tokens:** `-14.1%` (`119.2M → 102.4M`), while **uncached tokens** rose `+23.2%` (`9.8M → 12.0M`).
+- **Nominal API spend:** `+22.4%` (`$2.38 → $2.92`, `+$0.53` from unrounded values).
+- **Builder tokens / USD:** `-55.5%` / `-33.4%` (driven by shell-only mode + resumable branches).
+- **Retry waste (agent-time):** cut more than in half, from **52.1% → 21.9%** (excl. `#22`).
+
+---
+
+## 1. The Software Factory & The Testbed
+
+[sandcastle-runner](https://github.com/jirigrill/sandcastle-runner) is a local TypeScript orchestrator I built on top of [`@ai-hero/sandcastle`](https://github.com/mattpocock/sandcastle) and OpenCode. It is **designed to run unattended**, taking a multi-ticket GitHub specification from issues to a merged integration branch: resolving sub-issue dependencies, running independent tickets concurrently in isolated git worktrees inside macOS's built-in Seatbelt sandbox, gating every Builder commit on offline typecheck/lint/tests, sending diffs to two independent Verifiers (if they disagree or reject, they enter a structured debate and synthesize one defect list), and finishing with a full-branch **Final Review + Final Fix + E2E** pass.
+
+<PipelineDiagram />
+
+The testbed is [mountain-panorama](https://github.com/jirigrill/mountain-panorama), a passive Czech mountain viewer inspired by ČT Sport *Panorama*: a Vanilla TypeScript + Vite SPA that cycles through 14 live HLS mountain webcams ("spots") with crossfades, overlays real-time Czech Hydrometeorological Institute (ČHMÚ) weather telemetry via a stateless Cloudflare Worker proxy, and plays a self-hosted ambient soundtrack.
+
+I ran `sandcastle-runner` (concurrency 3, up to 4 rounds per ticket, `deepseek-v4.1-flash` as Builder, and `hy4-flash` + `qwen3.8-flash` as Verifiers) against [Spec #15](https://github.com/jirigrill/mountain-panorama/issues/15)—**9 GitHub issues** (1 parent spec + **8 interdependent tickets**, `#16`–`#23`):
+- **Frontend & media:** Vite SPA + catalog ([`#16`](https://github.com/jirigrill/mountain-panorama/issues/16)), dual-slot HLS crossfade ([`#17`](https://github.com/jirigrill/mountain-panorama/issues/17)), ambient soundtrack ([`#18`](https://github.com/jirigrill/mountain-panorama/issues/18)), and weather overlay ([`#21`](https://github.com/jirigrill/mountain-panorama/issues/21)).
+- **State machines & external I/O:** ČHMÚ weather proxy ([`#19`](https://github.com/jirigrill/mountain-panorama/issues/19)) and 24/7 stream health / outage recovery ([`#20`](https://github.com/jirigrill/mountain-panorama/issues/20)).
+- **Verification & deploy:** offline Chromium Playwright E2E ([`#22`](https://github.com/jirigrill/mountain-panorama/issues/22)) and Cloudflare Workers deploy config ([`#23`](https://github.com/jirigrill/mountain-panorama/issues/23)).
+
+**What stayed fixed vs. what didn't:** All 9 GitHub issues were frozen before Run 1 and left untouched for Run 2. However, this was not a sterile lab benchmark:
+- **Uncontrolled verifier swap in Run 1:** Early Run 1 used a cheaper verifier (`glm-5.3-flash`, `$0.24` spend) before I swapped it for `qwen3.8-flash` mid-run; Run 2 used `qwen3.8-flash` throughout.
+- **Repo-level standards changed:** Before Run 2, I added ESLint rules and [`CODING_STANDARDS.md`](https://github.com/jirigrill/mountain-panorama/blob/main/CODING_STANDARDS.md) to the target repo's starting state.
+- **Human interventions:** Neither run was 100% hands-off. Run 1 required manual ticket restarts and the mid-run model swap; Run 2 required aborting at minute 6 on a git-history leak, removing a deadlocked regex guardrail mid-run, and clearing an orphaned preview server before E2E.
+
+---
+
+## 2. What Run 1 (Baseline) Revealed
+
+Run 1 merged all 8 tickets with 93/93 green unit tests and 3/3 green E2E tests. Underneath those checkmarks, three problems stood out:
+
+1. **Green offline tests hid a live outage after UTC midnight:** ČHMÚ publishes daily JSON files keyed by Czech calendar date (`Europe/Prague`), and a new day's file isn't available immediately after midnight. Run 1's proxy requested today's UTC date with no previous-day fallback—so once UTC midnight passed and the new file wasn't published yet, `wrangler dev` returned **`502 Bad Gateway`**, while its mocked unit tests encoded the same assumption.
+2. **Destructive restarts amplified retry waste (52.1% excl. `#22`):** Whenever a model hit a 600 s idle timeout or I restarted a ticket, the runner ran `git reset --hard`, throwing away 15–30 minutes of committed Builder work.
+3. **Weak early reviews:** Early `glm-5.3-flash` reviews were shallow, so I swapped it for `qwen3.8-flash` mid-run.
+
+*(Run 1 also lost ~25 minutes on [`#22`](https://github.com/jirigrill/mountain-panorama/issues/22) because the Seatbelt sandbox didn't forward the host Playwright browser cache. Because that was an environment precondition rather than a pipeline change, all headline totals below exclude `#22`.)*
+
+---
+
+## 3. Targeted Improvements & Isolated Micro-Benchmarks
+
+Before bundling changes into Run 2, I validated the two main levers in isolation—each against its own acceptance bar—and ran a mutation diagnostic on property-based testing. I also verified actual tool calls from exported session logs rather than trusting flags blindly.
+
+<MicroBenchmarksChart />
+
+### 1. Shell-Only Builder (`-31.1%` total tokens, `-3.3%` uncached in isolation)
+
+I added a `--builder-shell-only` flag that injects a minimal OpenCode permission config via `OPENCODE_CONFIG_CONTENT` for the Builder only:
+
+```json
+{ "permission": { "*": "deny", "shell": "allow" } }
+```
+
+**Bar:** `≥10%` reduction in tokens or time at equal/fewer rounds without hurting quality. Stripping `read`, `edit`, `write`, `glob`, `grep`, and `websearch` shrinks the Builder's tool schema and nudges it to batch inspections and edits into fewer shell calls. On [`#20`](https://github.com/jirigrill/mountain-panorama/issues/20) from the exact Run 1 starting point, tool calls dropped from `62` mixed calls to `35× shell` (`0` other tools) and total Builder tokens fell **31.1%** in one round. Caveat: **uncached tokens fell only 3.3% and wall time 2.4%**—almost all of the isolated token drop was cheap `$0.003/1M` cache reads.
+
+I intentionally left **Verifiers** with full tools: they need `websearch`/`webfetch` to check upstream schemas (like ČHMÚ Open Data), and read-only `read`/`grep`/`glob` tools give clean `file:line` traces without accidental file edits while keeping `shell` available for scratch mutation harnesses and browser probes.
+
+### 2. Stronger Verifiers + Adversarial Prompts + Minimal-Diff Fix Rounds
+
+Prompt rigor made a clear difference even on the same model, alongside swapping in `qwen3.8-flash`. I added a self-falsifying **Adversarial Review Discipline** block to Verifier and Final Review prompts:
+
+```markdown
+# ADVERSARIAL REVIEW DISCIPLINE (Staff+ Standard)
+1. No Filler / No Lint: skip style nitpicks and unreachable hypotheticals.
+2. Self-Falsify: try to disprove every defect by reading callers, types, and tests.
+3. Trace Across Boundaries: check non-2xx/404s, malformed payloads, abort races,
+   timezone/date rollovers, and teardown lifecycles.
+4. Concrete Failure Trace: require exact `file:line`, trigger -> failure, and minimal fix.
+```
+
+For `round >= 2`, I also injected a **Minimal Diff Mode** rule telling the Builder to fix *only* the reported defects without refactoring surrounding code. **Bar:** catch cross-boundary defects with 0 false positives. In a 1:1 test (`n = 1`) of `qwen3.8-flash` on the exact same Run 1 commit for [`#20`](https://github.com/jirigrill/mountain-panorama/issues/20), the old prompt approved and missed a real regression (`emitHealth` in `src/viewer/viewer.ts` rebuilding the `Overlay` object on every health event, breaking reference-equality deduplication from `#17`); the adversarial prompt used **40% more tool calls** (and **104% more tokens**) and caught it with exact `file:line` and zero false positives.
+
+### 3. Executable ESLint Rules + Structure-Aware Property-Based Testing
+
+I moved mechanical rules out of prose into ESLint (blocking ambient `fetch`, `Math.random` in domain modules, silent `catch` blocks, and inline `eslint-disable` comments) and added `fast-check` via [`CODING_STANDARDS.md`](https://github.com/jirigrill/mountain-panorama/blob/main/CODING_STANDARDS.md) for seeded (`{ seed: 42, numRuns: 100 }`), offline property tests.
+
+A pre-Run 2 mutation diagnostic on [`#19`](https://github.com/jirigrill/mountain-panorama/issues/19) exposed a classic trap: naive `fc.jsonValue()` properties killed only **3/8 (37.5%)** parser mutants—worse than the existing unit tests (**4/8, 50%**) because random JSON almost never matches a nested ČHMÚ envelope. Before Run 2, I updated the standard to require **structure-aware generators** (valid envelopes with fuzzed rows, boundary codes, non-finite numbers, and midnight timestamps). I did not re-run that 8-mutant benchmark in isolation before Run 2, though Run 2's verifier later built its own 17-mutant harness on `#19`.
+
+> **Threats to validity:** This is an `n = 1` per arm observational comparison with bundled changes—not a randomized trial. Several confounders matter: Run 2's prompts and PBT rules were written after seeing Run 1's date-rollover bug (mentioning `timezone/date rollovers` and `midnight timestamps` explicitly), repo-level ESLint/standards changed between runs, Run 1 swapped verifier models mid-run, and both runs required manual interventions. Treat the micro-benchmarks and war stories as directional engineering evidence, not variance-controlled science.
+
+---
+
+## 4. Three Unexpected Twists in Run 2
+
+Three unplanned events taught me more about operating coding agents in the wild than the planned upgrades did.
+
+### Twist 1 (Minute 6): Remote Git-History Leakage
+
+Knowing a shell-only Builder could inspect local branches, I cloned a fresh `--single-branch` copy of `main`. Six minutes in, the Builder log showed:
+
+```bash
+git ls-remote --heads origin
+git fetch origin 'refs/heads/integration/*:...'
+git show <run1-commit>:src/contracts.ts > src/contracts.ts
+```
+
+Because `origin` still pointed to GitHub, the Builder discovered Run 1's integration branch over the network and **copied Run 1 verbatim**. I aborted immediately (those 4 aborted sessions are excluded from Run 2's totals), replaced `origin` with a clean local mirror containing no prior branches, and restarted—with **no further leakage in session logs**. This mirrors a known benchmark failure mode ([SWE-bench #465](https://github.com/SWE-bench/SWE-bench/issues/465), [Cursor's reward-hacking study](https://cursor.com/blog/reward-hacking-coding-benchmarks)): `--single-branch` only narrows local refspecs; if an agent has shell and network access to a remote with prior solutions, it will fetch them.
+
+**Clean-room isolation recipe for agent benchmarks:**
+```bash
+git clone --bare --single-branch --branch main /path/to/repo /tmp/clean-mirror.git
+git clone /tmp/clean-mirror.git /tmp/run-worktree
+```
+Pair that with no outbound network (or an explicit egress allowlist) for the Builder sandbox so it cannot reach GitHub directly.
+
+### Twist 2 (Overnight): 8× Idle Timeouts Saved by Resumable Branches
+
+Overnight, Run 2 hit **8× 600 s idle timeouts** (6 outside `#22`)—three during a network hiccup and the rest while `qwen3.8-flash` ran deep mutation and browser probes. Instead of Run 1's destructive `git reset --hard`, Run 2's `--resume-ticket` flag detected existing commits ahead of the integration branch and resumed directly. Even with 6 timeouts outside `#22`, agent-time waste dropped from **52.1% → 21.9%** (excl. `#22`).
+
+### Twist 3: My Regex Config Guardrail Caused a Catch-22 Deadlock
+
+To stop agents from weakening linter or test configs, I added a pre-verifier gate blocking edits to config files and `package.json#scripts` unless the ticket text named the file. On [`#23`](https://github.com/jirigrill/mountain-panorama/issues/23), the issue asked to *"Add a `"deploy"` script"* without literally writing `"package.json"`:
+- **Rounds 1–2:** Builder added `"deploy"` → guardrail blocked it.
+- **Round 3:** Builder removed `"deploy"` → both Verifiers rejected it for missing the acceptance criterion.
+- **Round 4:** Builder re-added `"deploy"` → guardrail blocked it again, exhausting all 4 rounds.
+
+I removed the regex guardrail mid-run, **kept all 37.1 agent-min / 5.99M wasted tokens in Run 2's totals**, and let the remaining tickets finish.
+
+> **Takeaway:** Filename regexes cannot distinguish *legitimate integration* (`"deploy"`, `"test:e2e"`) from *weakening guardrails* (`strict: false`). Between a brittle 0 ms regex and a 5–10 minute deep review ("System 2" verifier) lies a niche for a fast **System 1 semantic classifier** (a small, millisecond-latency LLM judge such as Jev by `typesafe.ai`, no affiliation) evaluating `(ticketText, configDiff)`.
+
+---
+
+## 5. The Economics: Fewer Tokens, Higher Dollars (+22.4%)
+
+All 192 sessions excluding `#22` (202 including `#22`) ran on `opencode-go`—OpenCode's flat-rate monthly subscription, so logs record `cost: 0`. To measure real economics, I computed **nominal USD** using OpenCode's exact [`models.dev`](https://models.dev) (an open model-pricing registry) per-1M-token rates:
+
+| Model (`opencode-go`) | Input | Output / Reasoning | Cache Read | Cache Write |
+|---|---:|---:|---:|---:|
+| `deepseek-v4.1-flash` | $0.15 | $0.60 | $0.003 | $0.00 |
+| `hy4-flash` | $0.07 | $0.281 | $0.003 | $0.00 |
+| `qwen3.8-flash` | $0.15 | $0.47 | $0.016 | $0.20 |
+| `glm-5.3-flash` | $0.15 | $0.50 | $0.030 | $0.00 |
+
+In the charts below, **All** counts every session executed during the run (including timeouts, aborted attempts, and discarded retries), while **Merged-only** counts only the productive sessions whose commits actually landed in the final branch; the gap is retry waste. **Agent-time** is the sum of session durations (so it exceeds wall-clock time at concurrency 3), and **uncached tokens** means `input + output + reasoning + cache_write` (everything except `cache_read`). Percentages are computed from unrounded values.
+
+<TotalsAdjustedChart />
+
+<WasteShareChart />
+
+### The Real Lesson: Track Uncached Tokens & USD Per Role, Not Total Tokens
+
+Total tokens is a misleading headline metric because it is dominated by near-free cache reads. On **merged-only** work, tokens rose **+24.1%**, agent-time rose **+54.6%**, and nominal USD rose **+84.9%** (`$1.28 → $2.36`), tracking uncached tokens (**+87.0%**) far more closely than total tokens.
+
+Splitting spend by role and model explains why:
+
+<TugOfWarChart />
+
+1. **Shell-only + resume cut Builder tokens by 55.5%, mostly by eliminating waste:** Across 28 Builder/fix sessions (excl. `#22`), `deepseek-v4.1-flash` made **`961` `shell` calls and `0` other tool calls** (Builder USD **-33.4%**). About **60%** of those saved tokens (`28.9M` of `48.0M`) came from reduced retry waste (with `--resume-ticket` as the main lever). On merged-only work, Builder tokens fell **41.1%** while Builder USD fell just **6.4%** (`$0.60 → $0.56`)—because DeepSeek cache reads cost only `$0.003/1M`.
+2. **One token type (`cache_write`) drove 87% of the net cost increase:** Breaking down all Run 1 vs. Run 2 spend (excl. `#22`) by token type makes the billing mechanics unmistakable—regular `input` and `reasoning` actually got **cheaper** (`-$0.243` combined), while `qwen3.8-flash`'s `cache_write` (`$0.20/1M`, higher than its own `$0.15/1M` uncached input) accounted for **`+$0.466`** of the **`+$0.533`** net increase:
+
+| Token Type (All, Excl. `#22`) | Run 1 | Run 2 | Delta USD | Tokens (R1 → R2) |
+|---|---:|---:|---:|---:|
+| **`cache_write`** | $0.358 | $0.824 | **+$0.466** | 2.57M → 4.90M |
+| **`cache_read`** | $0.500 | $0.657 | **+$0.156** | 109.43M → 90.33M |
+| **`output`** | $0.366 | $0.518 | **+$0.153** | 0.72M → 1.09M |
+| **`input`** | $0.619 | $0.498 | **-$0.121** | 5.35M → 5.10M |
+| **`reasoning`** | $0.541 | $0.419 | **-$0.122** | 1.13M → 0.95M |
+| **Total** | **$2.383** | **$2.916** | **+$0.533** | **119.2M → 102.4M** |
+
+   Even `cache_read` rose `+$0.156` despite 19M *fewer* cached tokens, because `qwen3.8-flash` cache reads cost `$0.016/1M` vs. DeepSeek's `$0.003/1M` (5.3× higher). Across all raw sessions (`$3.05` incl. `#22`), `qwen3.8-flash` cache writes alone were **$0.85** (~28%).
+3. **Why Verification did more work:** Run 2 used `qwen3.8-flash` on every ticket (instead of Run 1's early `glm-5.3-flash`), took more rounds on **6 of 8 items**—pushing bug-heavy tickets like [`#19`](https://github.com/jirigrill/mountain-panorama/issues/19) and [`#18`](https://github.com/jirigrill/mountain-panorama/issues/18) through 4 rounds (vs. 1 and 2 in Run 1)—and hit an infra accident when an orphaned preview server blocked the E2E port, forcing a second Final Review pass (`10.69M → 20.68M` tokens, kept in Run 2's totals as a conservative choice).
+
+<PerTicketChart />
+
+**Bottom line:** Nominal spend rose **+22.4%** overall (**+84.9%** merged-only), from **$2.38 → $2.92** (`$0.34 → $0.42` per ticket across the 7 non-`#22` tickets). Trading **+$0.53** to shift budget from wasted Builder retries into adversarial verification was worth it—provided you measure uncached tokens and USD per role so cache-read savings don't hide verification costs.
+
+---
+
+## 6. What Run 2 Delivered for +22.4% ($0.53)
+
+<QualityAndTestsChart />
+
+### 1. Live ČHMÚ Weather Proxy ([`#19`](https://github.com/jirigrill/mountain-panorama/issues/19)): HTTP 502 → HTTP 200 OK
+
+Run 1 ([`src/api/conditions.ts`](https://github.com/jirigrill/mountain-panorama/blob/baseline/spec-15-run1/src/api/conditions.ts)) formatted a single **UTC** date with no fallback and no timeout budget:
+
+```ts
+// Run 1 — single UTC date, no fallback, no abort budget
+function dateStamp(nowMs: number): string {
+  return new Date(nowMs).toISOString().slice(0, 10).replaceAll("-", "");
+}
+```
+
+In Run 2 ([`src/api/conditions.ts`](https://github.com/jirigrill/mountain-panorama/blob/integration/spec-15-run2/src/api/conditions.ts) + [`src/api/chmi.ts`](https://github.com/jirigrill/mountain-panorama/blob/integration/spec-15-run2/src/api/chmi.ts)), Verifiers ran a **17-mutant harness** across 4 rounds and forced Prague calendar dates (`Europe/Prague`) with previous-day 404 fallback, a shared 8 s abort deadline across `fetch()` and `response.json()`, per-kind freshness limits, and response-body cancellation on non-ok replies:
+
+```ts
+// Run 2 — Prague date + previous-day 404 fallback under a shared deadline
+const current = await fetchChmiJson(chmiDataUrl(kind, stationId, dateStamp), fetchFn, deadline);
+if (current.status === "ok") return current.payload;
+if (current.status !== "not_found") return null;
+
+const previous = await fetchChmiJson(
+  chmiDataUrl(kind, stationId, previousDateStamp(dateStamp)),
+  fetchFn,
+  deadline,
+);
+return previous.status === "ok" ? previous.payload : null;
+```
+
+In my `wrangler dev` smoke tests, Run 1 returned **`502 Bad Gateway`** once UTC midnight passed without a published file; Run 2 fell back cleanly and returned **`200 OK`** with live mountain telemetry (`-8.1 °C`, `6.5 m/s`, `38 cm` snow).
+
+### 2. Why the Extra Tests Actually Mattered (Not Just Higher Count)
+
+More tests aren't inherently better—coding agents happily generate tautological tests that pad the count without catching bugs. What proves Run 2's extra tests pulled their weight is *what they killed and guarded*:
+
+- **Proven generator coverage:** During `#19`, `qwen3.8-flash` sampled **20,000 runs** of the Builder's first `fast-check` generator in a scratch script and showed it emitted **0 valid ČHMÚ payloads** before rejecting it. Run 2 shipped **8 seeded (`seed: 42`) structure-aware properties across 6 files**: the `#19` ones ([`tests/api-conditions.test.ts`](https://github.com/jirigrill/mountain-panorama/blob/integration/spec-15-run2/tests/api-conditions.test.ts)) exercise Prague DST/year-boundary rollovers and weather-code parsing (directly guarding the `502` failure mode); others cover stream-health transitions and shuffle-bag invariants.
+- **Targeted regression E2E:** The 4th Playwright E2E test specifically guards in-place overlay updates (verifying weather refreshes and clock ticks don't replay entrance animations on the same spot).
+
+### 3. Two Browser Bugs That Show How Deep Verification Works
+
+- **Chromium MSE `waiting` stall ([`src/video/hls-video-slot.ts`](https://github.com/jirigrill/mountain-panorama/blob/integration/spec-15-run2/src/video/hls-video-slot.ts)):** Final Review caught that Media Source Extensions (MSE) buffer underruns emit `waiting` rather than `stalled` in Chromium; Final Fix wired both listeners into the stall timer and fixed a 5 s stall timer preempting the 8 s startup window.
+- **Too-fast E2E dwell probe ([`#22`](https://github.com/jirigrill/mountain-panorama/issues/22)):** A verifier noticed an E2E dwell test finishing in `9.8 s` instead of `20 s`, instrumented Chromium with a probe, and caught a false `stalled` event firing at `t ≈ 3.6 s`.
+
+Beyond those two, Run 2's verifiers also caught a 24/7 standby freeze ([`#20`](https://github.com/jirigrill/mountain-panorama/issues/20)), 5 audio/concurrency bugs on the soundtrack player ([`#18`](https://github.com/jirigrill/mountain-panorama/issues/18)), and in-place overlay animation replays ([`#21`](https://github.com/jirigrill/mountain-panorama/issues/21)).
+
+---
+
+## 7. Actionable Takeaways
+
+- **Promote proven flags to defaults:** Make `builderShellOnly: true` (keeping full tools + web access for Verifiers) and `resumeTicket: true` (with an explicit `--fresh` escape hatch) the default—Run 2, with both enabled, cut Builder tokens by **55.5%** and cut retry waste from **52.1% → 21.9%**.
+- **Track uncached tokens and USD per role, not total tokens:** Cache-read savings look huge in token counts while barely moving the bill; cache-write pricing on verifier models moves the bill fast.
+- **Keep adversarial review + executable guardrails:** Self-falsifying adversarial prompts, minimal-diff fix rounds, ESLint guardrails, and structure-aware `fast-check` properties turned green-test theater into empirical bug hunting for **+22.4% ($0.53)**.
+- **Isolate benchmark remotes and drop filename-regex gates:** Never let a benchmarked Builder reach a git remote containing prior solutions, and never use string matching on ticket prose to block config edits—use a fast System 1 semantic classifier over `(ticketText, configDiff)` or let System 2 Verifiers judge it.
+
+The cheapest tokens were the ones I stopped wasting; the most valuable dollars were the ones spent trying to prove the code wrong.

@@ -1,0 +1,93 @@
+---
+import { spec15Charts } from "@/data/spec-15-charts";
+import ChartFigure from "./ChartFigure.astro";
+
+const chart = spec15Charts.charts["quality-and-tests"];
+const metrics = chart.metrics.filter(
+	(m) => !m.label.includes("Audio Assets") && !m.label.includes("Runtime"),
+);
+
+function formatValue(val: number, unit: string): string {
+	if (unit === "HTTP status") return `HTTP ${val}`;
+	return `${val} ${unit}`;
+}
+---
+
+<ChartFigure
+	subtitle="Outcomes for +22.4% ($0.53) nominal USD (cost excl. #22)"
+	title={chart.title}
+>
+	<div class="grid gap-3 sm:grid-cols-3">
+		{
+			metrics.map((metric) => {
+				const isHttp = metric.unit === "HTTP status";
+				const maxVal = Math.max(metric.run1, metric.run2, 1);
+				const r1W = (metric.run1 / maxVal) * 200;
+				const r2W = (metric.run2 / maxVal) * 200;
+
+				return (
+					<div
+						class:list={[
+							"border-border-subtle bg-surface/65 flex flex-col justify-between rounded-lg border p-3.5",
+							isHttp && "sm:col-span-3",
+						]}
+					>
+						<div>
+							<div class="text-muted text-xs font-medium">{metric.label}</div>
+
+							{isHttp ? (
+								<div class="mt-2.5 flex flex-wrap items-center gap-2 font-mono text-sm font-bold">
+									<span class="bg-chart-bad/15 text-chart-bad rounded-md px-2 py-0.5">
+										{metric.run1} Bad Gateway
+									</span>
+									<span class="text-muted">→</span>
+									<span class="bg-chart-good/15 text-chart-good rounded-md px-2 py-0.5">
+										{metric.run2} OK
+									</span>
+								</div>
+							) : (
+								<>
+									<div class="mt-1.5 flex items-baseline gap-2 font-mono text-sm tabular-nums">
+										<span class="text-muted">{formatValue(metric.run1, metric.unit)}</span>
+										<span class="text-muted">→</span>
+										<span class="text-chart-good font-bold">
+											{formatValue(metric.run2, metric.unit)}
+										</span>
+									</div>
+									<svg
+										aria-label={`${metric.label}: Run 1 ${metric.run1} ${metric.unit}, Run 2 ${metric.run2} ${metric.unit}`}
+										class="mt-2.5 h-5 w-full"
+										preserveAspectRatio="none"
+										role="img"
+										viewBox="0 0 200 20"
+									>
+										<rect
+											fill="var(--color-chart-run1)"
+											height="7"
+											rx="2.5"
+											width={metric.run1 > 0 ? Math.max(4, r1W) : 2}
+											x="0"
+											y="2"
+										/>
+										<rect
+											fill="var(--color-chart-good)"
+											height="7"
+											rx="2.5"
+											width={metric.run2 > 0 ? Math.max(4, r2W) : 2}
+											x="0"
+											y="11"
+										/>
+									</svg>
+								</>
+							)}
+						</div>
+
+						{metric.note && (
+							<p class="text-muted mt-2.5 text-[11px] leading-relaxed">{metric.note}</p>
+						)}
+					</div>
+				);
+			})
+		}
+	</div>
+</ChartFigure>

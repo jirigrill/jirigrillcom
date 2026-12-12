@@ -7,7 +7,7 @@ availability: Open to Senior AI & Data Platform roles · Available immediately �
 education: M.Sc. in Management of Information Systems · Czech Technical University in Prague · 2012–2015
 coreStack:
   - area: AI Engineering
-    tools: Python, LLMs, LangGraph, LangSmith, Guardrails, Evals, HITL
+    tools: Python, LLMs, LangGraph, LangSmith, Agent Guardrails, Evals, HITL
   - area: Data & Delivery
     tools: SQL, ETL, dbt, BigQuery, Snowflake, GCP, AWS, Keboola, Data Modeling, Docker, CI/CD
 links:

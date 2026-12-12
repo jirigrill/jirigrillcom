@@ -1,0 +1,145 @@
+---
+import { spec15Charts } from "@/data/spec-15-charts";
+import ChartFigure from "./ChartFigure.astro";
+
+const totals = spec15Charts.charts["totals-adjusted"].metrics;
+
+function buildGroup(
+	label: string,
+	allR1: number,
+	mergedR1: number,
+	allR2: number,
+	mergedR2: number,
+	format: (v: number) => string,
+) {
+	const prodPct1 = (mergedR1 / allR1) * 100;
+	const wastePct1 = 100 - prodPct1;
+	const prodPct2 = (mergedR2 / allR2) * 100;
+	const wastePct2 = 100 - prodPct2;
+	return {
+		label,
+		wasteDeltaPp: wastePct2 - wastePct1,
+		rows: [
+			{
+				tag: "Run 1",
+				prodPct: prodPct1,
+				wastePct: wastePct1,
+				prodRaw: format(mergedR1),
+				wasteRaw: format(allR1 - mergedR1),
+			},
+			{
+				tag: "Run 2",
+				prodPct: prodPct2,
+				wastePct: wastePct2,
+				prodRaw: format(mergedR2),
+				wasteRaw: format(allR2 - mergedR2),
+			},
+		],
+	};
+}
+
+const groups = [
+	buildGroup(
+		"Agent-Time",
+		totals.agentTimeMin.run1[0],
+		totals.agentTimeMin.run1[1],
+		totals.agentTimeMin.run2[0],
+		totals.agentTimeMin.run2[1],
+		(v) => `${v.toFixed(1)} m`,
+	),
+	buildGroup(
+		"Total Tokens",
+		totals.totalTokensM.run1[0],
+		totals.totalTokensM.run1[1],
+		totals.totalTokensM.run2[0],
+		totals.totalTokensM.run2[1],
+		(v) => `${v.toFixed(1)}M`,
+	),
+	buildGroup(
+		"Nominal USD",
+		totals.nominalUsd.run1[0],
+		totals.nominalUsd.run1[1],
+		totals.nominalUsd.run2[0],
+		totals.nominalUsd.run2[1],
+		(v) => `$${v.toFixed(2)}`,
+	),
+];
+---
+
+<ChartFigure
+	footnote="Computed directly from All vs. Merged-only totals excluding #22 (matches the headline scope above)."
+	subtitle="Resumable ticket branches cut discarded agent-time, tokens, and USD by more than half despite 6 overnight timeouts outside #22 (8 total)"
+	title="Retry & Timeout Waste Share (Excl. #22)"
+>
+	<div class="mb-4 flex flex-wrap items-center gap-4 font-mono text-[11px]">
+		<span class="text-muted inline-flex items-center gap-1.5">
+			<span class="bg-chart-good inline-block h-2.5 w-2.5 rounded-xs" />
+			Productive (Merged-only)
+		</span>
+		<span class="text-muted inline-flex items-center gap-1.5">
+			<span class="bg-chart-bad inline-block h-2.5 w-2.5 rounded-xs" />
+			Wasted (Retried / Aborted)
+		</span>
+	</div>
+
+	<div class="space-y-4">
+		{
+			groups.map((group) => (
+				<div>
+					<div class="mb-1.5 flex items-baseline justify-between gap-2">
+						<span class="text-global-text text-xs font-semibold">{group.label}</span>
+						<span class="text-chart-good font-mono text-[11px] font-semibold">
+							Waste {group.wasteDeltaPp.toFixed(1)} pp
+						</span>
+					</div>
+
+					<div class="space-y-1.5">
+						{group.rows.map((row) => {
+							const prodW = (row.prodPct / 100) * 400;
+							const wasteW = (row.wastePct / 100) * 400;
+
+							return (
+								<div class="grid items-center gap-2 sm:grid-cols-[48px_1fr_144px]">
+									<span class="text-muted font-mono text-xs">{row.tag}</span>
+									<svg
+										aria-label={`${group.label} ${row.tag}: ${row.prodPct.toFixed(1)}% productive (${row.prodRaw}), ${row.wastePct.toFixed(1)}% wasted (${row.wasteRaw})`}
+										class="h-6 w-full"
+										preserveAspectRatio="none"
+										role="img"
+										viewBox="0 0 400 24"
+									>
+										<rect
+											fill="var(--color-chart-good)"
+											height="20"
+											opacity={row.tag === "Run 2" ? "0.9" : "0.62"}
+											rx="4"
+											width={Math.max(4, prodW - 1.5)}
+											x="0"
+											y="2"
+										/>
+										<rect
+											fill="var(--color-chart-bad)"
+											height="20"
+											opacity={row.tag === "Run 2" ? "0.85" : "0.75"}
+											rx="4"
+											width={Math.max(4, wasteW - 1.5)}
+											x={prodW + 1.5}
+											y="2"
+										/>
+									</svg>
+									<div class="flex items-center justify-between gap-2 font-mono text-[11px] tabular-nums sm:justify-end">
+										<span class="text-chart-good font-semibold">
+											{row.prodPct.toFixed(1)}%{" "}
+											<span class="text-muted font-normal">({row.prodRaw})</span>
+										</span>
+										<span class="text-chart-bad font-semibold">{row.wastePct.toFixed(1)}%</span>
+									</div>
+								</div>
+							);
+						})}
+					</div>
+				</div>
+			))
+		}
+	</div>
+</ChartFigure>

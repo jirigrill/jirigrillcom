@@ -1,5 +1,6 @@
 import { getEntry } from "astro:content";
 import type { APIRoute } from "astro";
+import { formatPostDate, getBlogPosts } from "@/data/blog";
 import { getExperience } from "@/data/experience";
 import { siteConfig } from "@/site.config";
 
@@ -12,7 +13,11 @@ function markdownToPlainText(markdown: string): string {
 }
 
 export const GET: APIRoute = async () => {
-	const [aboutEntry, jobs] = await Promise.all([getEntry("about", "about"), getExperience()]);
+	const [aboutEntry, jobs, posts] = await Promise.all([
+		getEntry("about", "about"),
+		getExperience(),
+		getBlogPosts(),
+	]);
 
 	if (!aboutEntry) {
 		throw new Error("Missing required content/about.md");
@@ -69,6 +74,15 @@ export const GET: APIRoute = async () => {
 
 	if (about.education) {
 		lines.push("## Education", `- ${about.education}`, "");
+	}
+
+	if (posts.length > 0) {
+		lines.push("## Writing");
+		for (const post of posts) {
+			const url = new URL(`/blog/${post.id}`, siteConfig.url).href;
+			lines.push(`- ${post.data.title} (${formatPostDate(post.data.pubDate)}): ${url}`);
+		}
+		lines.push("");
 	}
 
 	return new Response(lines.join("\n"), {

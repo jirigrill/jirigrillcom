@@ -56,4 +56,16 @@ const experience = defineCollection({
 	}),
 });
 
-export const collections = { about, outsideWork, experience };
+const blog = defineCollection({
+	loader: glob({ base: "./content/blog", pattern: "**/*.{md,mdx}" }),
+	schema: z.object({
+		title: z.string(),
+		description: z.string(),
+		pubDate: z.coerce.date(),
+		updatedDate: z.coerce.date().optional(),
+		tags: z.array(z.string()).default([]),
+		draft: z.boolean().default(false),
+	}),
+});
+
+export const collections = { about, outsideWork, experience, blog };

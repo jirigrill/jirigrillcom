@@ -1,11 +1,13 @@
 ---
 import { getEntry, render } from "astro:content";
 import Timeline from "@/components/experience/Timeline.astro";
+import { formatPostDate, getBlogPosts } from "@/data/blog";
 import { getExperience } from "@/data/experience";
 import PageLayout from "@/layouts/Base.astro";
 import { siteConfig } from "@/site.config";
 
 const jobs = await getExperience();
+const posts = await getBlogPosts();
 const aboutEntry = await getEntry("about", "about");
 const outsideWorkEntry = await getEntry("outsideWork", "outside-work");
 
@@ -152,6 +154,34 @@ const personSchema = {
 			)
 		}
 	</section>
+
+	{
+		posts.length > 0 && (
+			<section class="border-current/20 mt-12 border-t pt-9 print:hidden" id="writing">
+				<div class="flex items-baseline justify-between gap-4">
+					<h2 class="title text-xl sm:text-2xl">Writing</h2>
+					<a class="text-muted hover:text-accent font-mono text-sm transition-colors" href="/blog">
+						All posts →
+					</a>
+				</div>
+				<ul class="mt-5 space-y-3" role="list">
+					{posts.slice(0, 3).map((post) => (
+						<li class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+							<a class="cactus-link text-global-text font-medium" href={`/blog/${post.id}`}>
+								{post.data.title}
+							</a>
+							<time
+								class="text-muted shrink-0 font-mono text-xs"
+								datetime={post.data.pubDate.toISOString()}
+							>
+								{formatPostDate(post.data.pubDate)}
+							</time>
+						</li>
+					))}
+				</ul>
+			</section>
+		)
+	}
 
 	<section class="border-current/20 mt-12 border-t pt-9 print:mt-4 print:pt-3" id="experience">
 		<h2 class="title text-xl sm:text-2xl print:text-lg">Work experience</h2>
