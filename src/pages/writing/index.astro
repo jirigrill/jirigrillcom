@@ -1,0 +1,40 @@
+---
+import { formatPostDate, getBlogPosts } from "@/data/blog";
+import PageLayout from "@/layouts/Base.astro";
+
+const posts = await getBlogPosts();
+---
+
+<PageLayout
+	meta={{
+		title: "Writing",
+		description: "Engineering notes, benchmarks, and case studies on AI agent systems and software reliability.",
+	}}
+>
+	<section>
+		{
+			posts.length === 0 ? (
+				<p class="text-muted text-sm">No posts published yet.</p>
+			) : (
+				<div class="divide-border-subtle/70 -mt-3 flex flex-col divide-y">
+					{posts.map((post) => (
+						<a
+							class="text-global-text hover:opacity-70 py-3 transition-opacity"
+							href={`/writing/${post.id}`}
+						>
+							<div class="flex flex-col items-start gap-1 md:flex-row md:items-baseline md:justify-between md:gap-6">
+								<h2 class="display-heading">{post.data.title}</h2>
+								<time
+									class="text-muted shrink-0 text-sm md:text-right"
+									datetime={post.data.pubDate.toISOString()}
+								>
+									{formatPostDate(post.data.pubDate)}
+								</time>
+							</div>
+						</a>
+					))}
+				</div>
+			)
+		}
+	</section>
+</PageLayout>

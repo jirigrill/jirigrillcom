@@ -5,7 +5,7 @@ import path from "node:path";
 
 const ROOT = process.cwd();
 const DIST_DIR = path.join(ROOT, "dist");
-const DIST_HTML = path.join(DIST_DIR, "index.html");
+const DIST_HTML = path.join(DIST_DIR, "cv", "index.html");
 const PUBLIC_PDF = path.join(ROOT, "public", "jiri-grill-cv.pdf");
 const DIST_PDF = path.join(DIST_DIR, "jiri-grill-cv.pdf");
 
@@ -28,7 +28,7 @@ function findChrome() {
 }
 
 if (!fs.existsSync(DIST_HTML)) {
-	throw new Error("dist/index.html not found. Run `npm run build` before `npm run pdf`.");
+	throw new Error("dist/cv/index.html not found. Run `npm run build` before `npm run pdf`.");
 }
 
 const html = fs.readFileSync(DIST_HTML, "utf8");

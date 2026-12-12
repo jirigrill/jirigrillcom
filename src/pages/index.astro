@@ -1,15 +1,14 @@
 ---
 import { getEntry, render } from "astro:content";
-import Timeline from "@/components/experience/Timeline.astro";
-import { formatPostDate, getBlogPosts } from "@/data/blog";
 import { getExperience } from "@/data/experience";
 import PageLayout from "@/layouts/Base.astro";
 import { siteConfig } from "@/site.config";
 
-const jobs = await getExperience();
-const posts = await getBlogPosts();
-const aboutEntry = await getEntry("about", "about");
-const outsideWorkEntry = await getEntry("outsideWork", "outside-work");
+const [jobs, aboutEntry, outsideWorkEntry] = await Promise.all([
+	getExperience(),
+	getEntry("about", "about"),
+	getEntry("outsideWork", "outside-work"),
+]);
 
 if (!aboutEntry || !outsideWorkEntry) {
 	throw new Error("Missing required content/about.md or content/outside-work.md");
@@ -75,141 +74,16 @@ const personSchema = {
 		description: about.description,
 		personSchema,
 	}}
-	wide
 >
 	<section id="about">
-		<h1 class="text-global-text text-3xl font-bold tracking-tight sm:text-4xl print:text-[1.75rem]">
-			{siteConfig.title}
-		</h1>
-
-		<div class="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-base">
-			<p class="text-accent font-medium">{about.headline}</p>
-			<span class="text-muted" aria-hidden="true">·</span>
-			<p class="text-muted">{about.location}</p>
-		</div>
-
-		{
-			about.availability && (
-				<p class="mt-3 inline-flex items-center gap-2 rounded-lg border border-current/20 px-3 py-1.5 text-sm sm:rounded-full sm:py-1 print:mt-2 print:block print:rounded-none print:border-0 print:p-0">
-					<span
-						class="bg-accent inline-block size-2 shrink-0 rounded-full print:hidden"
-						aria-hidden="true"
-					/>
-					<span>{about.availability}</span>
-				</p>
-			)
-		}
-
-		<div class="prose mt-5 max-w-none leading-relaxed print:mt-2.5">
+		<div class="site-prose">
 			<AboutContent />
-		</div>
-
-		{
-			about.links.length > 0 && (
-				<ul class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-base font-medium print:mt-2 print:gap-x-2 print:text-sm" role="list">
-					<li class="hidden print:inline-flex print:items-center print:gap-2">
-						<a class="cactus-link text-global-text font-mono" href={siteConfig.url}>
-							jirigrill.com
-						</a>
-					</li>
-					{about.links.map(({ label, href, printLabel }) => {
-						const isExternal = href.startsWith("http");
-						return (
-							<li class="inline-flex items-center gap-2">
-								<span class="text-muted hidden print:inline" aria-hidden="true">·</span>
-								<a
-									class="cactus-link text-global-text"
-									href={href}
-									rel={isExternal ? "noopener noreferrer" : undefined}
-									target={isExternal ? "_blank" : undefined}
-								>
-									{printLabel ? (
-										<>
-											<span class="print:hidden">{label}</span>
-											<span class="hidden font-mono print:inline">{printLabel}</span>
-										</>
-									) : (
-										label
-									)}
-								</a>
-							</li>
-						);
-					})}
-				</ul>
-			)
-		}
-
-		{
-			about.coreStack.length > 0 && (
-				<dl class="mt-6 grid gap-3 text-sm sm:grid-cols-[auto_1fr] sm:gap-x-6 sm:gap-y-2 print:mt-3 print:block print:space-y-1">
-					{about.coreStack.map(({ area, tools }) => (
-						<div class="space-y-0.5 sm:contents print:block print:space-y-0">
-							<dt class="text-global-text font-medium print:inline print:after:content-[':_']">
-								{area}
-							</dt>
-							<dd class="text-muted font-mono print:inline">{tools}</dd>
-						</div>
-					))}
-				</dl>
-			)
-		}
-	</section>
-
-	{
-		posts.length > 0 && (
-			<section class="border-current/20 mt-12 border-t pt-9 print:hidden" id="writing">
-				<div class="flex items-baseline justify-between gap-4">
-					<h2 class="title text-xl sm:text-2xl">Writing</h2>
-					<a class="text-muted hover:text-accent font-mono text-sm transition-colors" href="/blog">
-						All posts →
-					</a>
-				</div>
-				<ul class="mt-5 space-y-3" role="list">
-					{posts.slice(0, 3).map((post) => (
-						<li class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-							<a class="cactus-link text-global-text font-medium" href={`/blog/${post.id}`}>
-								{post.data.title}
-							</a>
-							<time
-								class="text-muted shrink-0 font-mono text-xs"
-								datetime={post.data.pubDate.toISOString()}
-							>
-								{formatPostDate(post.data.pubDate)}
-							</time>
-						</li>
-					))}
-				</ul>
-			</section>
-		)
-	}
-
-	<section class="border-current/20 mt-12 border-t pt-9 print:mt-4 print:pt-3" id="experience">
-		<h2 class="title text-xl sm:text-2xl print:text-lg">Work experience</h2>
-		<div class="mt-6 print:mt-2">
-			<Timeline jobs={jobs} />
-		</div>
-	</section>
-
-	{
-		about.education && (
-			<section
-				class="border-current/20 mt-12 border-t pt-9 print:mt-3 print:break-inside-avoid print:pt-2.5"
-				id="education"
-			>
-				<h2 class="title text-xl sm:text-2xl print:text-lg">Education</h2>
-				<p class="text-muted mt-3 text-base print:mt-1 print:text-sm">{about.education}</p>
-			</section>
-		)
-	}
-
-	<section class="border-current/20 mt-12 border-t pt-9 print:hidden" id="outside-work">
-		<h2 class="title text-xl sm:text-2xl">{outsideWork.title}</h2>
-		<div class="prose text-muted mt-4 max-w-none [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-2 [&_p]:text-muted">
 			<OutsideWorkContent />
 		</div>
+
 		{
 			outsideWork.interests.length > 0 && (
-				<ul class="mt-5 flex flex-wrap gap-2" role="list">
+				<ul class="mt-6 flex flex-wrap gap-2" role="list">
 					{outsideWork.interests.map((interest) => (
 						<li class="text-muted rounded-full border border-current/20 px-3 py-1 font-mono text-sm">
 							{interest}

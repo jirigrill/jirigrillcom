@@ -1,50 +1,18 @@
 <script is:inline>
 	(() => {
-		const storageKey = "theme";
 		const media = window.matchMedia("(prefers-color-scheme: dark)");
 
-		function readStoredTheme() {
-			try {
-				const value = localStorage.getItem(storageKey);
-				return value === "light" || value === "dark" ? value : null;
-			} catch {
-				return null;
-			}
+		try {
+			localStorage.removeItem("theme");
+		} catch {
+			// Ignore storage access errors in restricted contexts.
 		}
 
-		function writeStoredTheme(theme) {
-			try {
-				if (theme) {
-					localStorage.setItem(storageKey, theme);
-				} else {
-					localStorage.removeItem(storageKey);
-				}
-			} catch {
-				// Ignore storage access errors in restricted contexts.
-			}
+		function applyTheme(isDark) {
+			document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
 		}
 
-		function applyTheme(theme) {
-			document.documentElement.setAttribute("data-theme", theme);
-			const toggle = document.getElementById("theme-toggle");
-			toggle?.setAttribute("aria-pressed", String(theme === "dark"));
-		}
-
-		const stored = readStoredTheme();
-		applyTheme(stored ?? (media.matches ? "dark" : "light"));
-
-		media.addEventListener("change", (event) => {
-			if (!readStoredTheme()) {
-				applyTheme(event.matches ? "dark" : "light");
-			}
-		});
-
-		document.addEventListener("theme-change", (event) => {
-			const theme = event.detail?.theme;
-			if (theme !== "light" && theme !== "dark") return;
-			const systemTheme = media.matches ? "dark" : "light";
-			writeStoredTheme(theme === systemTheme ? null : theme);
-			applyTheme(theme);
-		});
+		applyTheme(media.matches);
+		media.addEventListener("change", (event) => applyTheme(event.matches));
 	})();
 </script>

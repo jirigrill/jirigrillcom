@@ -35,6 +35,7 @@ export const GET: APIRoute = async () => {
 		"",
 		"## Links",
 		`- Website: ${siteConfig.url.replace(/\/$/, "")}`,
+		`- CV: ${new URL("/cv", siteConfig.url).href}`,
 		`- CV PDF: ${new URL("/jiri-grill-cv.pdf", siteConfig.url).href}`,
 		...about.links.map(({ label, href }) => {
 			const cleanHref = href.startsWith("mailto:") ? href.slice("mailto:".length) : href;
@@ -79,7 +80,7 @@ export const GET: APIRoute = async () => {
 	if (posts.length > 0) {
 		lines.push("## Writing");
 		for (const post of posts) {
-			const url = new URL(`/blog/${post.id}`, siteConfig.url).href;
+			const url = new URL(`/writing/${post.id}`, siteConfig.url).href;
 			lines.push(`- ${post.data.title} (${formatPostDate(post.data.pubDate)}): ${url}`);
 		}
 		lines.push("");

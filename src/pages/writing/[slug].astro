@@ -30,23 +30,18 @@ const stats = readingTime(cleanBody);
 		description: post.data.description,
 		articleDate: post.data.pubDate.toISOString(),
 	}}
-	showPrint={false}
 >
 	<article>
-		<header class="border-border-subtle border-b pb-6">
-			<div class="text-muted flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs">
-				<a class="cactus-link text-muted hover:text-accent" href="/blog">← All posts</a>
-				<span aria-hidden="true">·</span>
+		<header class="border-border-subtle/70 border-b pb-6">
+			<h1 class="display-heading">{post.data.title}</h1>
+			<div class="text-muted mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm">
 				<time datetime={post.data.pubDate.toISOString()}>
 					{formatPostDate(post.data.pubDate)}
 				</time>
 				<span aria-hidden="true">·</span>
 				<span>{stats.text}</span>
 			</div>
-			<h1 class="text-global-text mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-				{post.data.title}
-			</h1>
-			<p class="text-muted mt-3 text-base leading-relaxed">{post.data.description}</p>
+			<p class="text-muted mt-3 font-serif text-base leading-relaxed">{post.data.description}</p>
 			{
 				post.data.tags.length > 0 && (
 					<ul class="mt-4 flex flex-wrap gap-2" role="list">
@@ -60,7 +55,7 @@ const stats = readingTime(cleanBody);
 			}
 		</header>
 
-		<div class="prose blog-prose mt-8 max-w-none leading-relaxed">
+		<div class="site-prose blog-prose mt-8">
 			<Content />
 		</div>
 	</article>

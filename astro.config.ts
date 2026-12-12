@@ -10,6 +10,10 @@ import { siteConfig } from "./src/site.config";
 
 export default defineConfig({
 	site: siteConfig.url,
+	redirects: {
+		"/blog": "/writing",
+		"/blog/[slug]": "/writing/[slug]",
+	},
 	markdown: {
 		processor: satteri({
 			hastPlugins: [
