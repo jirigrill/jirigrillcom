@@ -10,6 +10,10 @@ import { siteConfig } from "./src/site.config";
 
 export default defineConfig({
 	site: siteConfig.url,
+	prefetch: {
+		prefetchAll: true,
+		defaultStrategy: "viewport",
+	},
 	markdown: {
 		processor: satteri({
 			hastPlugins: [

@@ -8,11 +8,14 @@
 			// Ignore storage access errors in restricted contexts.
 		}
 
-		function applyTheme(isDark) {
-			document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+		function applyTheme(isDark, doc = document) {
+			doc.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
 		}
 
 		applyTheme(media.matches);
 		media.addEventListener("change", (event) => applyTheme(event.matches));
+		document.addEventListener("astro:before-swap", (event) => {
+			applyTheme(media.matches, event.newDocument);
+		});
 	})();
 </script>

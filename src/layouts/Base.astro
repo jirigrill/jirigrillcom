@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from "astro:transitions";
 import BaseHead from "@/components/BaseHead.astro";
 import Footer from "@/components/layout/Footer.astro";
 import Sidebar from "@/components/layout/Sidebar.astro";
@@ -22,7 +23,7 @@ const {
 } = Astro.props;
 ---
 
-<html class="scroll-smooth" lang={siteConfig.lang}>
+<html class="scroll-smooth" lang={siteConfig.lang} transition:animate="none">
 	<head>
 		<BaseHead
 			articleDate={articleDate}
@@ -32,6 +33,7 @@ const {
 			personSchema={personSchema}
 			title={title}
 		/>
+		<ClientRouter />
 		<ThemeProvider />
 	</head>
 	<body
