@@ -1,5 +1,5 @@
 ---
-role: Data Solution Architect
+role: Data Solution Architect and Manager
 company: Home Credit Vietnam
 companyUrl: "https://www.homecredit.vn"
 start: "2017"
