@@ -1,0 +1,134 @@
+---
+title: "Faster, Leaner Coding Agents: v1 to v2"
+description: "Benchmarking sandcastle-runner exposed why adding agent loops made it slower and noisier, and how a thin resumed session plus scoped parallel review cut runtime by over 30%."
+pubDate: 2026-12-22
+---
+
+import ZoomableImage from "@/components/ZoomableImage.astro";
+
+When I first built [sandcastle-runner](https://github.com/jirigrill/sandcastle-runner), I added per-ticket git worktrees, cold-start builders, two verifier models, a debate phase, and a full-branch review. Early on, it looked like it worked: `v1` hit a 100% resolve rate.
+
+Then I benchmarked it against simpler baselines. On an 8-ticket spec, `v1` burned **103.4 minutes** across **53 sessions** and still trailed a single OpenCode session running twice as fast.
+
+Rebuilding it into `v2` ([PR #34](https://github.com/jirigrill/sandcastle-runner/pull/34)) proved one thesis: **less orchestration, better evals**. One resumed builder, a deterministic host gate, and scoped parallel review cut Track 1 runtime by **34.5%** and Track 2 by **31.3%** (**74.0m saved** total), beating both `v1` and raw subagents.
+
+---
+
+## 1. The Problem with v1
+
+`v1` isolated each ticket in a macOS Seatbelt worktree: cold builder (`deepseek-v4.1-flash#high`), two cold verifiers (`qwen3.8-flash#xhigh`, `hy4-flash#high`), debate rounds, and fresh fix sessions. Every cold session re-read docs, specs, and the repo, while separate worktrees fractured shared state machines and DOM lifecycles. Across both tracks, `v1` burned **225.9 minutes** (`71/100` Track 1 audit) for work a thinner harness finishes over an hour faster.
+
+---
+
+## 2. Eval Design
+
+Green CI is not an eval: agents writing their own tests can pass `100%` while shipping broken integrations. Before rewriting anything, I built a four-layer offline benchmark:
+
+1. **Track 1 (Spec-DAG):** Spec #15 of [mountain-panorama](https://github.com/jirigrill/mountain-panorama), an 8-ticket DAG (`#16`–`#23`: HLS cycling, audio, ČHMÚ weather proxy, stream recovery, Czech overlay, E2E, deploy), graded in Harbor Docker on **10 black-box checks** (real audio, ČHMÚ fixtures, hidden Playwright E2E).
+2. **Track 2 (Single-ticket):** 6 TS/JS [SWE-bench Pro](https://github.com/scaleapi/SWE-bench_Pro-os) tasks (4 `element-web`, 2 `NodeBB`) graded on hidden upstream tests.
+3. **SQLite telemetry:** Isolated `opencode.db` per trial for TTFT, TPS, cache hit %, and stream-vs-tool time.
+4. **100-point audits:** Stripped repos scored by `Gemini Neon (High)` on spec fidelity, edge cases, quality, tests/PBT, and hygiene.
+
+Baseline: `opencode-subagents-skills` (one OpenCode session, same models, `tdd`/`code-review` skills, native subagents, no orchestrator). Without independent audits, fabricated weather JSON and near-silent `ffmpeg` placeholders looked like `100%` passes.
+
+---
+
+## 3. Four Surprises (and the Fix for Each)
+
+### Surprise 1: More orchestration (`v2-spec20`) made runs slower and noisier
+
+`v2-spec20` added adaptive modes, a triage router, a Seatbelt subagent orchestrator, and a two-layer gate. It backfired: Track 1 jumped **54.8m** to **`158.2m`** and bloated to **`11,648` LOC** (nearly double `v1`). Extra control loops amplified variance instead of containing it.
+
+**Fix:** I deleted the router, orchestrator, and worktrees for **`v2-thin`** ([PR #34](https://github.com/jirigrill/sandcastle-runner/pull/34)): one integration branch, one resumed builder, and a host `pnpm verify` gate per ticket. Track 1 dropped in half (`158.2m` to `78.5m`).
+
+<ZoomableImage
+	alt="Excalidraw-style architecture comparison between sandcastle-runner v1 and v2"
+	caption="v1 (53 cold sessions, 103.4m) vs. v2 (5 sessions, 67.7m)"
+	src="/images/sandcastle-v1-vs-v2.svg"
+/>
+
+### Surprise 2: Cold starts and a slow second verifier dominated latency
+
+SQLite telemetry across 6,267 steps showed where the clock went:
+
+- `hy4-flash#high` (second verifier) had a **`2,698 ms` median TTFT** (vs. `1,523 ms` builder, `1,969 ms` `qwen3.8-flash#xhigh`) at `92.5%` cache hit.
+- Cold-starting 53 sessions kept `v1` at `95.8%` cache hit, burning `2.74M` fresh input tokens and `2,513s` on TTFT alone.
+
+**Fix:** Resuming one builder via `RunResult.resume()` and dropping `hy4-flash#high` for one fast verifier (`qwen3.8-flash#xhigh`, `112.4 tok/s`) pushed Track 1 cache hit to **`99.1%`**, cut fresh input tokens ~3× (`727.2k`), and dropped runtime to **`78.5m`** (`3` sessions, **24.9m faster** than `v1`). Track 2 hit `6/6` in **`84.2m`** (**38.3m faster** than `v1`, beating `opencode-subagents-skills` at `85.6m`, `5/6`).
+
+### Surprise 3: Passing all 10 automated checks still hid real bugs
+
+`v2-thin` passed every automated check with zero retries, yet scored **`74/100` (`1C/6M`)** on `Gemini Neon (High)`.
+
+One verifier caught gross shortcuts (fake fixtures, placeholder audio) but missed cross-ticket defects: Spot 0 lacked `#20`'s 8s boot timeout (`M1`), crossfades popped at `volume = 1.0` (`M5`), `SoundtrackPlayer.play()` lacked a load timeout (`M6`), and `fast-check` fuzzed linear counts instead of interleaved state machines.
+
+**Fix:**
+
+1. **Parallel verify lenses:** On multi-ticket runs or diffs over 1,000 lines, `v2` runs two parallel lenses on `qwen3.8-flash#xhigh`: **Lens A (`correctness`)** for spec fidelity, lifecycle symmetry, and external boundaries; **Lens B (`quality`)** for repo standards, minimality, and state-machine PBT rigor.
+2. **Cross-ticket symmetry in `prompts/build-ticket.md`:**
+
+```markdown
+Apply new cross-cutting invariants (timeouts, retries, recovery, cleanup)
+symmetrically to ALL entry points (including cold-boot paths from earlier
+tickets) and update earlier tests to match.
+```
+
+### Surprise 4: Parallel lenses lifted quality, then blew the time budget on Round 3
+
+`v2-thin-lenses` lifted the audit to **`79/100`** (`1C/4M`, `10/10` Harbor), then **failed** all 3 verify rounds at **`97.0m`**: Rounds 2 and 3 re-audited `git diff main..HEAD` across 7,000+ untouched lines and rejected on minor edge cases.
+
+**Fix:** Scoped Round 2+ re-review. `src/pipeline.ts` captures `preFixSha` before fixes, and `formatVerifyRoundScope()` scopes Rounds 2+ to `git diff <preFixSha>..HEAD`:
+
+```ts
+`1. Confirm every prior blocking issue is fixed with tests in git diff ${prior.preFixSha}..HEAD.`,
+"2. Check the fix diff and callers for regressions or vacuous mocks.",
+"3. Flag untouched code only for critical runtime or spec defects; ignore minor edge cases.",
+```
+
+In **`v2-thin-lenses-r2`**, Round 2 verifier output dropped **`3.6×`** and cache reads **`9.2×`**. Both lenses approved in 2 rounds (`10/10` Harbor), cutting **29.3m** to **`67.7m`** (`5` sessions, `97.8%` cache hit) while holding **`79/100`** with fewer Majors (**`1C/3M`**, fixing `M1`/`M5`/`M6` and adding state-machine PBTs).
+
+---
+
+## 4. Final Scorecard
+
+Track 1 vs. `opencode-subagents-skills` (all arms passed Harbor; `Gemini Neon (High)` audits):
+
+| Arm | Verify | Time | Tokens (in/out) | Steps/Sess | Audit |
+| --- | :---: | ---: | ---: | ---: | :---: |
+| `v1` (`main`) | Approved | 103.4m | 2.74M/668.4k | 1,119/53 | 71 (1C/6M) |
+| `v2-spec20` | Approved | 158.2m | 2.64M/581.7k | 860/1 (+28) | _n/a_ |
+| `v2-thin` | Approved (R2) | 78.5m | 727.2k/186.7k | 288/3 | 74 (1C/6M) |
+| `v2-thin-lenses` | Failed (R3) | 97.0m | 1.36M/359.3k | 399/7 | 79 (1C/4M) |
+| **`v2` (`v2-thin-lenses-r2`)** | **Approved (R2)** | **67.7m** | **1.29M/211.5k** | **235/5** | **79 (1C/3M)** |
+| `opencode-subagents-skills` | n/a | 46.0m | 722.6k/218.7k | 282/1 (+9) | 79 (1C/5M) |
+
+Full-suite `v1` vs. `v2` (**74.0m saved**; single-lens verify on Track 2, parallel lenses on Track 1):
+
+| Metric | `v1` | `v2` | Delta |
+| --- | ---: | ---: | ---: |
+| Combined Resolve | 7/7 (100%) | **7/7 (100%)** | Held |
+| Track 1 Time & Audit | 103.4m, 71 | **67.7m, 79** | **-34.5%, +8 pts** |
+| Track 1 Tokens & Steps | 2.74M/668k, 1,119 | **1.29M/212k, 235** | **-53%/-68%, -79%** |
+| Track 2 Time (6 Tasks) | 122.5m | **84.2m** | **-31.3% (-38.3m)** |
+| Track 2 Tokens & Steps | 1.45M/336k, 797 | **667k/246k, 364** | **-54%/-27%, -54%** |
+
+`v2` beats `v1` on every axis. Versus `opencode-subagents-skills`, it trades 21.7m on Track 1 for `7/7` resolve (`6/7` for subagents, `5/6` on Track 2 in `85.6m`), deterministic host gating, and fewer Majors (`3` vs. `5`).
+
+---
+
+## 5. Four Unsolved Failure Modes & Takeaways
+
+Four defects survived into `v2`:
+
+1. **Post-outage cooldown trap (`C1`):** Recovery probes one Spot per wave and clears only its cooldown, leaving 13 others stuck for 5–30m. Tests checked _that_ recovery worked, not _fleet state afterward_.
+2. **Self-ratifying heuristic:** For WMO 4680 `1xx` codes, the builder invented `Math.floor(rawCode / 10)` (wrong per spec) and wrote tests asserting it. Owning code and oracle lets tests rubber-stamp bugs.
+3. **Transport vs. observation time:** The proxy dropped `observedAtMs` and stamped `fetchedAtMs: nowMs`, so the 30m staleness check passed tests while never firing on stale upstream data.
+4. **Full-subtree `replaceChildren()` remounts:** Unconditional `root.replaceChildren(scrim, bar)` passes DOM assertions while resetting the dwell bar to 0% whenever weather arrives mid-spot.
+
+### Takeaways for Harness Builders
+
+- **Measure before adding loops.** Extra routers, subagents, and cold sessions multiply latency and variance. Delete complexity until evals justify it.
+- **Treat prompt caching as latency architecture.** Resuming one session (`97.8–99.1%` cache hit) cut tokens ~3×, steps 79%, and wall time >30% on both tracks.
+- **Parallelize by lens, not slow models.** One fast verifier running `correctness` + `quality` beat a two-model debate loop at a fraction of the latency.
+- **Scope Round 2+ review to the fix diff.** Full-repo re-review stalls; diffing `<preFixSha>..HEAD` turned R3 exhaustion (`97.0m`) into 2-round approval (`67.7m`).
+- **Never trust self-written tests alone.** Real fixtures, hidden E2E, SQLite telemetry, and calibrated audits separate fast harnesses from reliable ones.
