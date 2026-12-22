@@ -1,0 +1,65 @@
+---
+interface Props {
+	src: string;
+	alt: string;
+	caption?: string;
+}
+
+const { src, alt, caption } = Astro.props;
+const dialogId = `zoom-dialog-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<figure class="not-prose my-8">
+	<button
+		aria-label={`Enlarge diagram: ${alt}`}
+		class="group border-border-subtle bg-surface-elevated block w-full cursor-zoom-in overflow-hidden rounded-xl border p-2 text-left transition-opacity hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2"
+		data-zoom-open={dialogId}
+		type="button"
+	>
+		<img alt={alt} class="h-auto w-full rounded-lg" loading="lazy" src={src} />
+	</button>
+	<figcaption class="text-muted mt-2 flex items-center justify-between gap-4 font-sans text-xs">
+		<span>{caption ?? alt}</span>
+		<span class="shrink-0 font-mono text-[11px]">Click to enlarge</span>
+	</figcaption>
+
+	<dialog
+		aria-label={alt}
+		class="zoom-dialog m-auto max-h-[94vh] max-w-[96vw] overflow-auto rounded-2xl border border-border-subtle bg-surface-elevated p-3 shadow-2xl backdrop:bg-black/75 backdrop:backdrop-blur-xs"
+		id={dialogId}
+	>
+		<div class="mb-2 flex items-center justify-between gap-4 px-1">
+			<span class="text-muted font-sans text-xs">{caption ?? alt}</span>
+			<button
+				aria-label="Close enlarged diagram"
+				class="text-global-text border-border-subtle hover:bg-surface cursor-pointer rounded-md border px-2.5 py-1 font-mono text-xs"
+				data-zoom-close
+				type="button"
+			>
+				Close (Esc)
+			</button>
+		</div>
+		<img alt={alt} class="h-auto max-h-[84vh] w-auto max-w-full rounded-lg" src={src} />
+	</dialog>
+</figure>
+
+<script>
+	function initZoomDialogs() {
+		document.querySelectorAll<HTMLButtonElement>("[data-zoom-open]").forEach((btn) => {
+			if (btn.dataset.zoomBound === "true") return;
+			btn.dataset.zoomBound = "true";
+			const id = btn.dataset.zoomOpen;
+			const dialog = id ? document.getElementById(id) : null;
+			if (!(dialog instanceof HTMLDialogElement)) return;
+
+			btn.addEventListener("click", () => dialog.showModal());
+			dialog.querySelector("[data-zoom-close]")?.addEventListener("click", () => dialog.close());
+			dialog.addEventListener("click", (event) => {
+				if (event.target === dialog) dialog.close();
+			});
+		});
+	}
+
+	initZoomDialogs();
+	document.addEventListener("astro:page-load", initZoomDialogs);
+</script>
